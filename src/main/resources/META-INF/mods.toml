@@ -1,0 +1,25 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "GPL-2.0-only"
+
+[[mods]]
+modId = "rare_creeper"
+version = "1.0.0"
+displayName = "Rare Creeper"
+displayTest = "IGNORE_ALL_VERSION"
+authors = "James Ed Randson"
+description = '''Makes Creepers the rarest overworld mob (~1% of vanilla natural spawn rate) to reduce CPU overhead.'''
+
+[[dependencies."rare_creeper"]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."rare_creeper"]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"

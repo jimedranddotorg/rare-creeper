@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+Specification-Title: rare_creeper
+Specification-Vendor: James Ed Randson
+Specification-Version: 1
+Implementation-Title: rare_creeper
+Implementation-Version: 1.0.0
+Implementation-Vendor: James Ed Randson
