@@ -3,14 +3,15 @@ package com.jimedrand.rarecreeper.forge;
 import com.jimedrand.rarecreeper.RareCreeperConstants;
 import com.jimedrand.rarecreeper.RareCreeperRuntime;
 import com.jimedrand.rarecreeper.config.RareCreeperConfig;
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.Mod;
+import cpw.mods.fml.common.event.FMLPostInitializationEvent;
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.monster.EntityCreeper;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import org.apache.logging.log4j.Logger;
 
 import java.util.List;
@@ -28,8 +29,10 @@ public final class RareCreeperForge {
     public void onPreInit(FMLPreInitializationEvent event) {
         logger = event.getModLog();
         ForgeConfigBridge.init(event.getSuggestedConfigurationFile());
-        MinecraftForge.EVENT_BUS.register(new ForgeSpawnEvents());
-        logger.info("Initialized {} for Forge 1.12.2.", RareCreeperConstants.MOD_NAME);
+        ForgeSpawnEvents events = new ForgeSpawnEvents();
+        MinecraftForge.EVENT_BUS.register(events);
+        FMLCommonHandler.instance().bus().register(events);
+        logger.info("Initialized {} for Forge 1.7.10.", RareCreeperConstants.MOD_NAME);
     }
 
     @Mod.EventHandler
@@ -37,13 +40,17 @@ public final class RareCreeperForge {
         RareCreeperConfig config = RareCreeperRuntime.getConfig();
         int targetWeight = config.biomeSpawnWeight();
         int maxPack = config.maxPackSize();
-        for (Biome biome : Biome.REGISTRY) {
-            List<Biome.SpawnListEntry> monsters = biome.getSpawnableList(EnumCreatureType.MONSTER);
+        for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
+            if (biome == null) {
+                continue;
+            }
+            @SuppressWarnings("unchecked")
+            List<BiomeGenBase.SpawnListEntry> monsters = biome.getSpawnableList(EnumCreatureType.monster);
             if (monsters == null || monsters.isEmpty()) {
                 continue;
             }
             for (int i = monsters.size() - 1; i >= 0; i--) {
-                Biome.SpawnListEntry entry = monsters.get(i);
+                BiomeGenBase.SpawnListEntry entry = monsters.get(i);
                 if (entry.entityClass == EntityCreeper.class) {
                     if (targetWeight <= 0) {
                         monsters.remove(i);
@@ -63,6 +70,6 @@ public final class RareCreeperForge {
     }
 
     public static void applyHostileCap(int hostileMobCap) {
-        EnumCreatureType.MONSTER.maxNumberOfCreature = hostileMobCap;
+        EnumCreatureType.monster.maxNumberOfCreature = hostileMobCap;
     }
 }

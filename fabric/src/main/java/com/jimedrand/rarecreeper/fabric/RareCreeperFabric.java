@@ -7,7 +7,6 @@ import com.jimedrand.rarecreeper.config.TomlConfigIO;
 import com.jimedrand.rarecreeper.policy.CreeperTracker;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
@@ -23,7 +22,7 @@ public final class RareCreeperFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         loadConfig();
-        LOGGER.info("Initialized {} for LegacyFabric 1.12.2 (config: {})",
+        LOGGER.info("Initialized {} for LegacyFabric 1.7.10 (config: {})",
                 RareCreeperConstants.MOD_NAME,
                 RareCreeperRuntime.getConfig());
     }
@@ -41,7 +40,7 @@ public final class RareCreeperFabric implements ModInitializer {
     }
 
     public static String dimensionId(World world) {
-        return Integer.toString(world.dimension.getDimensionType().getId());
+        return Integer.toString(world.dimension.dimensionType);
     }
 
     public static void resyncIfNeeded(World world) {
@@ -54,8 +53,8 @@ public final class RareCreeperFabric implements ModInitializer {
 
     public static void syncTracker(World world, String dimId, CreeperTracker tracker) {
         int count = 0;
-        for (Entity entity : world.entities) {
-            if (entity instanceof CreeperEntity) {
+        for (Object obj : world.entities) {
+            if (obj instanceof CreeperEntity) {
                 count++;
             }
         }
@@ -64,10 +63,13 @@ public final class RareCreeperFabric implements ModInitializer {
 
     public static double nearestPlayerDistSq(World world, double x, double y, double z) {
         double best = -1.0;
-        for (PlayerEntity player : world.playerEntities) {
-            double distSq = player.squaredDistanceTo(x, y, z);
-            if (best < 0.0 || distSq < best) {
-                best = distSq;
+        for (Object obj : world.playerEntities) {
+            if (obj instanceof PlayerEntity) {
+                PlayerEntity player = (PlayerEntity) obj;
+                double distSq = player.squaredDistanceTo(x, y, z);
+                if (best < 0.0 || distSq < best) {
+                    best = distSq;
+                }
             }
         }
         return best;

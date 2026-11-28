@@ -1,16 +1,16 @@
 # Prism Loader Compatibility & LiteLoader Evaluation
 
-## Supported Loaders for `1.12.2`
+## Supported Loaders for `1.7.10`
 
 | Loader | Status | Build Toolchain | Notes |
 | --- | --- | --- | --- |
-| **Forge** (`14.23.5.2864`) | Supported | RetroFuturaGradle `2.0.6` (Java 8 target) | Modifies biome monster spawn entries, `EnumCreatureType.MONSTER` cap, `LivingSpawnEvent.CheckSpawn`, `ExplosionEvent.Start/Detonate`, and `/rarecreeper`. |
-| **LegacyFabric** (`1.12.2`) | Supported | `legacy-looming:1.13.2` + `yarn:1.12.2+build.604` | Uses Mixins (`Biome`, `MobSpawnerHelper`, `World`, `Explosion`, `EntityCategory`, `CommandManager`) with zero external library mod dependencies. |
+| **Forge** (`10.13.4.1614`) | Supported | RetroFuturaGradle `2.0.6` (Java 8 target) | Modifies `BiomeGenBase` monster spawn entries, `EnumCreatureType.monster` cap, `LivingSpawnEvent.CheckSpawn`, `ExplosionEvent.Start/Detonate`, and `/rarecreeper`. |
+| **LegacyFabric** (`1.7.10`) | Supported | `legacy-looming:1.13.2` + `yarn:1.7.10+build.603` | Uses Mixins (`Biome`, `MobSpawnerHelper`, `World`, `Explosion`, `EntityCategory`, `CommandManager`) with zero external library mod dependencies. |
 | **NeoForge** | N/A | — | NeoForge starts at `1.20.1`. |
-| **Quilt** | N/A | — | Quilt Loader targets modern `1.14+` Fabric Intermediary, not LegacyFabric `1.12.2`. |
-| **LiteLoader** (`1.12.2-SNAPSHOT`) | Out of Scope (Client-Only) | — | See evaluation below. |
+| **Quilt** | N/A | — | Quilt Loader targets modern `1.14+` Fabric Intermediary, not LegacyFabric `1.7.10`. |
+| **LiteLoader** (`1.7.10_04`) | Out of Scope (Client-Only) | — | See evaluation below. |
 
-## LiteLoader Evaluation (`1.12.2-SNAPSHOT`)
+## LiteLoader Evaluation (`1.7.10_04`)
 
 LiteLoader (`com.mumfrey:liteloader`) describes itself in upstream metadata (`versions.json`) as *"a lightweight mod bootstrap designed to provide basic loader functionality for mods which don't need to modify game mechanics."*
 

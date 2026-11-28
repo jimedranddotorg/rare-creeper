@@ -3,7 +3,6 @@ package com.jimedrand.rarecreeper.fabric;
 import com.jimedrand.rarecreeper.RareCreeperRuntime;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.LiteralText;
 import net.minecraft.world.World;
 
@@ -24,7 +23,7 @@ public final class RareCreeperLegacyCommand extends AbstractCommand {
     }
 
     @Override
-    public void method_3279(MinecraftServer server, CommandSource source, String[] args) {
+    public void execute(CommandSource source, String[] args) {
         if (args.length > 0 && "reload".equalsIgnoreCase(args[0])) {
             if (!source.canUseCommand(2, getCommandName())) {
                 source.sendMessage(new LiteralText("[Rare Creeper] Permission denied."));

@@ -17,28 +17,23 @@ public abstract class MobSpawnerHelperMixin {
         return Boolean.TRUE.equals(RARE_CREEPER$NATURAL_SPAWNING.get());
     }
 
-    @Inject(method = "tickSpawners", at = @At("HEAD"), cancellable = true)
-    private static void rareCreeper$throttleHostileCycle(
+    @Inject(method = "tickSpawners", at = @At("HEAD"))
+    private static void rareCreeper$enterNaturalSpawner(
             ServerWorld world,
-            boolean spawnAnimals,
-            boolean spawnMonsters,
-            boolean spawnRareAnimals,
+            boolean spawnHostile,
+            boolean spawnPeaceful,
+            boolean spawnRare,
             CallbackInfoReturnable<Integer> cir
     ) {
-        if (spawnMonsters && !RareCreeperRuntime.getSpawnPolicy().shouldRunHostileSpawnCycle(world.getLastUpdateTime())) {
-            RareCreeperRuntime.getStats().recordHostileCycleSkipped();
-            cir.setReturnValue(0);
-            return;
-        }
         RARE_CREEPER$NATURAL_SPAWNING.set(Boolean.TRUE);
     }
 
     @Inject(method = "tickSpawners", at = @At("RETURN"))
-    private static void rareCreeper$clearNaturalSpawningFlag(
+    private static void rareCreeper$exitNaturalSpawner(
             ServerWorld world,
-            boolean spawnAnimals,
-            boolean spawnMonsters,
-            boolean spawnRareAnimals,
+            boolean spawnHostile,
+            boolean spawnPeaceful,
+            boolean spawnRare,
             CallbackInfoReturnable<Integer> cir
     ) {
         RARE_CREEPER$NATURAL_SPAWNING.set(Boolean.FALSE);

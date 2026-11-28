@@ -3,6 +3,7 @@ package com.jimedrand.rarecreeper.fabric.mixin;
 import com.jimedrand.rarecreeper.RareCreeperRuntime;
 import com.jimedrand.rarecreeper.config.RareCreeperConfig;
 import net.minecraft.entity.EntityCategory;
+import net.minecraft.entity.SpawnEntry;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.world.biome.Biome;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,12 +18,12 @@ public abstract class BiomeMixin {
     @Inject(method = "getSpawnEntries", at = @At("RETURN"))
     private void rareCreeper$adjustCreeperSpawnEntries(
             EntityCategory category,
-            CallbackInfoReturnable<List<Biome.SpawnEntry>> cir
+            CallbackInfoReturnable<List<SpawnEntry>> cir
     ) {
         if (category != EntityCategory.MONSTER) {
             return;
         }
-        List<Biome.SpawnEntry> entries = cir.getReturnValue();
+        List<SpawnEntry> entries = cir.getReturnValue();
         if (entries == null || entries.isEmpty()) {
             return;
         }
@@ -31,8 +32,8 @@ public abstract class BiomeMixin {
         int maxPack = config.maxPackSize();
 
         for (int i = entries.size() - 1; i >= 0; i--) {
-            Biome.SpawnEntry entry = entries.get(i);
-            if (entry.entity == CreeperEntity.class) {
+            SpawnEntry entry = entries.get(i);
+            if (entry.type == CreeperEntity.class) {
                 if (targetWeight <= 0) {
                     entries.remove(i);
                 } else {

@@ -16,9 +16,7 @@ java {
 }
 
 minecraft {
-    mcVersion.set("1.12.2")
-    mcpMappingChannel.set("stable")
-    mcpMappingVersion.set(libs.versions.forge.mcp.mappings.get())
+    mcVersion.set("1.7.10")
 }
 
 tasks.deobfuscateMergedJarToSrg.configure {

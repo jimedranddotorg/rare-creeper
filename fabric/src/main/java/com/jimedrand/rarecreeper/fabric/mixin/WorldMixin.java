@@ -32,9 +32,16 @@ public abstract class WorldMixin {
         SpawnPolicy policy = RareCreeperRuntime.getSpawnPolicy();
         double distSq = RareCreeperFabric.nearestPlayerDistSq(self, entity.x, entity.y, entity.z);
 
-        if (entity instanceof Monster && distSq >= 0.0 && !policy.shouldAllowHostileDistance(distSq)) {
-            cir.setReturnValue(false);
-            return;
+        if (entity instanceof Monster) {
+            if (!policy.shouldRunHostileSpawnCycle(self.getLastUpdateTime())) {
+                RareCreeperRuntime.getStats().recordHostileCycleSkipped();
+                cir.setReturnValue(false);
+                return;
+            }
+            if (distSq >= 0.0 && !policy.shouldAllowHostileDistance(distSq)) {
+                cir.setReturnValue(false);
+                return;
+            }
         }
 
         if (!(entity instanceof CreeperEntity)) {
