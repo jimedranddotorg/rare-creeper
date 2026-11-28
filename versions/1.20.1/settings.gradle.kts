@@ -107,9 +107,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "rare-creeper"
 
-includeBuild("build-logic")
+includeBuild("../../build-logic")
 
 include(":common")
+project(":common").projectDir = file("../../common")
 include(":forge")
 include(":neoforge")
 include(":fabric")

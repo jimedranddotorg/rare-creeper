@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "quilt_loader": {
+    "group": "com.jimedrand",
+    "id": "${mod_id}",
+    "version": "${mod_version}",
+    "metadata": {
+      "name": "${mod_name}",
+      "description": "${mod_description}",
+      "contributors": {
+        "${mod_authors}": "Owner"
+      },
+      "license": "${mod_license}"
+    },
+    "entrypoints": {
+      "main": [
+        "com.jimedrand.rarecreeper.fabric.RareCreeperFabric"
+      ]
+    },
+    "depends": [
+      {
+        "id": "quilt_loader",
+        "versions": ">=${quilt_loader_version}"
+      },
+      {
+        "id": "minecraft",
+        "versions": "=${minecraft_version}"
+      }
+    ]
+  },
+  "mixin": "rare_creeper.mixins.json"
+}

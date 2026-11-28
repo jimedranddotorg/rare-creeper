@@ -2,8 +2,4 @@ plugins {
     `kotlin-dsl`
 }
 
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(17))
-    }
-}
+layout.buildDirectory.set(layout.projectDirectory.dir("build/${gradle.gradleVersion}"))

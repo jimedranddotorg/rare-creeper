@@ -2,9 +2,9 @@ name: Build
 
 on:
   push:
-    branches: ["main", "mc/*"]
+    branches: ["main"]
   pull_request:
-    branches: ["main", "mc/*"]
+    branches: ["main"]
 
 permissions:
   contents: read
@@ -17,10 +17,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
-      - name: Set up Java 21
+      - name: Set up Java 17
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
-          java-version: "21"
+          java-version: "17"
           distribution: "temurin"
 
       - name: Setup Gradle
@@ -29,27 +29,64 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        run: chmod +x versions/1.20.1/gradlew
 
       - name: Run unit tests
+        working-directory: versions/1.20.1
         run: ./gradlew :common:test --no-daemon
 
   build:
-    name: Build (${{ matrix.platform }})
+    name: Build (${{ matrix.mc }} / ${{ matrix.platform }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        platform: [forge, neoforge, fabric, quilt]
+        include:
+          - mc: "1.20.1"
+            java: "17"
+            platform: "forge"
+          - mc: "1.20.1"
+            java: "17"
+            platform: "neoforge"
+          - mc: "1.20.1"
+            java: "17"
+            platform: "fabric"
+          - mc: "1.20.1"
+            java: "17"
+            platform: "quilt"
+          - mc: "1.21.1"
+            java: "21"
+            platform: "forge"
+          - mc: "1.21.1"
+            java: "21"
+            platform: "neoforge"
+          - mc: "1.21.1"
+            java: "21"
+            platform: "fabric"
+          - mc: "1.21.1"
+            java: "21"
+            platform: "quilt"
+          - mc: "26.3"
+            java: "25"
+            platform: "forge"
+          - mc: "26.3"
+            java: "25"
+            platform: "neoforge"
+          - mc: "26.3"
+            java: "25"
+            platform: "fabric"
+          - mc: "26.3"
+            java: "25"
+            platform: "quilt"
       fail-fast: false
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
-      - name: Set up Java 21
+      - name: Set up Java ${{ matrix.java }}
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
-          java-version: "21"
+          java-version: ${{ matrix.java }}
           distribution: "temurin"
 
       - name: Setup Gradle
@@ -58,18 +95,19 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        run: chmod +x versions/${{ matrix.mc }}/gradlew
 
-      - name: Build (${{ matrix.platform }})
+      - name: Build (${{ matrix.mc }} / ${{ matrix.platform }})
+        working-directory: versions/${{ matrix.mc }}
         run: ./gradlew :${{ matrix.platform }}:build --no-daemon
 
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: rare-creeper-${{ matrix.platform }}-${{ github.sha }}
+          name: rare-creeper-${{ matrix.mc }}-${{ matrix.platform }}-${{ github.sha }}
           path: |
-            ${{ matrix.platform }}/build/libs/*.jar
-            !${{ matrix.platform }}/build/libs/*-dev.jar
-            !${{ matrix.platform }}/build/libs/*-sources.jar
-            !${{ matrix.platform }}/build/libs/*-javadoc.jar
+            versions/${{ matrix.mc }}/${{ matrix.platform }}/build/libs/*.jar
+            !versions/${{ matrix.mc }}/${{ matrix.platform }}/build/libs/*-dev.jar
+            !versions/${{ matrix.mc }}/${{ matrix.platform }}/build/libs/*-sources.jar
+            !versions/${{ matrix.mc }}/${{ matrix.platform }}/build/libs/*-javadoc.jar
           if-no-files-found: error

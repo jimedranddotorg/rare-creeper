@@ -1,11 +1,10 @@
-.gradle/
-build/
-*/build/
-build-logic/.gradle/
-build-logic/build/
-run/
-*/run/
+**/.gradle/
+**/build/
+**/run/
+!gradle/
+!gradle/wrapper/
 *.class
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
+!versions/*/gradle/wrapper/gradle-wrapper.jar
 release-artifacts/

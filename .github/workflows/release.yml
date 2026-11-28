@@ -9,60 +9,65 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    name: Release
+  build-version:
+    name: Build (${{ matrix.mc }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - mc: "1.20.1"
+            java: "17"
+          - mc: "1.21.1"
+            java: "21"
+          - mc: "26.3"
+            java: "25"
+      fail-fast: false
 
     steps:
       - name: Checkout tagged source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
-      - name: Set up Java 21
+      - name: Set up Java ${{ matrix.java }}
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
-          java-version: "21"
+          java-version: ${{ matrix.java }}
           distribution: "temurin"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
 
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        run: chmod +x versions/${{ matrix.mc }}/gradlew
 
-      - name: Validate tag and build
+      - name: Validate tag and build (${{ matrix.mc }})
+        working-directory: versions/${{ matrix.mc }}
         env:
           MOD_VERSION: ${{ github.ref_name }}
         run: |
           MOD_VERSION="${MOD_VERSION#v}"
-          ./gradlew verifyReleaseVersion check --no-daemon \
+          ./gradlew verifyReleaseVersion check collectReleaseJars --no-daemon \
             -PreleaseModVersion="$MOD_VERSION"
 
-      - name: Select release artifacts and generate SHA256SUMS
-        run: |
-          mkdir -p release-artifacts
-          shopt -s nullglob
-          select_primary() {
-            local loader="$1"; shift
-            local matches=()
-            local f
-            for f in "$@"; do
-              case "$f" in
-                *-dev.jar|*-sources.jar|*-javadoc.jar) continue ;;
-                *) matches+=( "$f" ) ;;
-              esac
-            done
-            if (( ${#matches[@]} != 1 )); then
-              printf 'Expected one %s primary JAR, found %s: %s\n' \
-                "$loader" "${#matches[@]}" "${matches[*]:-none}" >&2
-              exit 1
-            fi
-            cp "${matches[0]}" release-artifacts/
-          }
-          select_primary forge forge/build/libs/*-forge-*.jar
-          select_primary neoforge neoforge/build/libs/*-neoforge-*.jar
-          select_primary fabric fabric/build/libs/*-fabric-*.jar
-          select_primary quilt quilt/build/libs/*-quilt-*.jar
-          (cd release-artifacts && sha256sum *.jar > SHA256SUMS.txt)
+      - name: Upload version JARs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: release-${{ matrix.mc }}
+          path: versions/${{ matrix.mc }}/build/release/*.jar
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build-version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40ba1517b5a3286e
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS
+        run: (cd release-artifacts && sha256sum *.jar > SHA256SUMS.txt)
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3

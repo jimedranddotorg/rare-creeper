@@ -59,7 +59,8 @@ tasks.register("verifyReleaseVersion") {
     description = "Validates release tag version against mod_version and CHANGELOG.md."
     val modVersionProp = providers.gradleProperty("mod_version")
     val releaseModVersionProp = providers.gradleProperty("releaseModVersion")
-    val changelogFile = layout.projectDirectory.file("CHANGELOG.md")
+    val localChangelog = layout.projectDirectory.file("CHANGELOG.md")
+    val changelogFile = if (localChangelog.asFile.exists()) localChangelog else layout.projectDirectory.file("../../CHANGELOG.md")
     inputs.file(changelogFile).withPathSensitivity(PathSensitivity.NONE)
     inputs.property("modVersion", modVersionProp)
     inputs.property("releaseModVersion", releaseModVersionProp.orElse(""))
