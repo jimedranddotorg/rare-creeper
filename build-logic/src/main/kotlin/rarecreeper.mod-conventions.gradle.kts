@@ -9,36 +9,30 @@ plugins {
 extensions.extraProperties["rareCreeperArchiveOps"] =
     objects.newInstance<ArchiveOpsBridge>().archiveOperations
 
-val mod_id: String by project
-val mod_name: String by project
-val mod_version: String by project
-val mod_license: String by project
-val mod_authors: String by project
-val mod_description: String by project
-val minecraft_version: String by project
-val minecraft_version_range: String by project
-val forge_version_range: String by project
-val fabric_loader_min_version: String by project
-val quilt_loader_min_version: String by project
-val pack_format_1_20_1: String by project
+fun prop(name: String, fallback: String = ""): String =
+    providers.gradleProperty(name).orElse(fallback).get()
 
 tasks.named<ProcessResources>(JavaPlugin.PROCESS_RESOURCES_TASK_NAME) {
     val props = mapOf(
-        "mod_id" to mod_id,
-        "mod_name" to mod_name,
-        "mod_version" to mod_version,
-        "mod_license" to mod_license,
-        "mod_authors" to mod_authors,
-        "mod_description" to mod_description,
-        "minecraft_version" to minecraft_version,
-        "minecraft_version_range" to minecraft_version_range,
-        "forge_version_range" to forge_version_range,
-        "fabric_loader_version" to fabric_loader_min_version,
-        "quilt_loader_version" to quilt_loader_min_version,
-        "pack_format" to pack_format_1_20_1
+        "mod_id" to prop("mod_id"),
+        "mod_name" to prop("mod_name"),
+        "mod_version" to prop("mod_version"),
+        "mod_license" to prop("mod_license"),
+        "mod_authors" to prop("mod_authors"),
+        "mod_description" to prop("mod_description"),
+        "minecraft_version" to prop("minecraft_version"),
+        "minecraft_version_range" to prop("minecraft_version_range"),
+        "forge_version_range" to prop("forge_version_range"),
+        "forge_loader_version_range" to prop("forge_loader_version_range", "[24,)"),
+        "neoforge_version_range" to prop("neoforge_version_range", "[1,)"),
+        "neoforge_loader_version_range" to prop("neoforge_loader_version_range", "[1,)"),
+        "fabric_loader_version" to prop("fabric_loader_min_version"),
+        "quilt_loader_version" to prop("quilt_loader_min_version"),
+        "pack_format" to prop("pack_format", prop("pack_format_1_20_1", "22")),
+        "java_version" to prop("java_version", "17")
     )
     inputs.properties(props)
-    filesMatching(listOf("META-INF/mods.toml", "fabric.mod.json", "quilt.mod.json", "pack.mcmeta")) {
+    filesMatching(listOf("META-INF/mods.toml", "META-INF/neoforge.mods.toml", "fabric.mod.json", "quilt.mod.json", "pack.mcmeta")) {
         expand(props)
     }
     from(rootProject.layout.projectDirectory.file("LICENSE")) {

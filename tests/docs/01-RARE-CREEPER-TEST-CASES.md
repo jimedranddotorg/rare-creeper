@@ -1,7 +1,7 @@
 # Rare Creeper Test Cases
 
 Authoritative test specifications following AAA structure (`Arrange -> Act -> Assert`).
-Targets the `1.20.1` multi-loader architecture (`:common`, `:forge`, `:neoforge`, `:fabric`, `:quilt`) strictly in the development workspace without deploying to launcher instances.
+Targets the `1.20.4` multi-loader architecture (`:common`, `:forge`, `:neoforge`, `:fabric`, `:quilt`) strictly in the development workspace without deploying to launcher instances.
 
 ---
 
@@ -102,23 +102,23 @@ Targets the `1.20.1` multi-loader architecture (`:common`, `:forge`, `:neoforge`
 
 ---
 
-### TC-BLD-001: Build and package standalone 1.20.1 artifacts for all Prism modloaders
+### TC-BLD-001: Build and package standalone 1.20.4 artifacts for all Prism modloaders
 
 **Priority**: P0
 **Type**: Integration
 **Estimated Time**: 5 minutes
 
 **Prerequisites**:
-- Java 17 and Java 21 available
+- Java 17 available
 - Gradle wrapper (`gradle/wrapper/gradle-wrapper.properties`) configured with `-bin.zip` and `distributionSha256Sum`
 
 **Test Steps**:
-1. Run `./gradlew check --no-daemon`.
+1. Run `./gradlew check collectReleaseJars`.
 2. Inspect `build/release/` and verify the four standalone JARs:
-   - `rare_creeper-1.20.1-forge-2.0.0.jar`
-   - `rare_creeper-1.20.1-neoforge-2.0.0.jar`
-   - `rare_creeper-1.20.1-fabric-2.0.0.jar`
-   - `rare_creeper-1.20.1-quilt-2.0.0.jar`
+   - `rare_creeper-1.20.4-forge-2.0.0.jar`
+   - `rare_creeper-1.20.4-neoforge-2.0.0.jar`
+   - `rare_creeper-1.20.4-fabric-2.0.0.jar`
+   - `rare_creeper-1.20.4-quilt-2.0.0.jar`
 3. Inspect each JAR's entries via `jar tf` and metadata (`pack.mcmeta`, `mods.toml`, `fabric.mod.json`, `quilt.mod.json`, `rare_creeper.mixins.json`, `rare_creeper-refmap.json`, `LICENSE`, `com/jimedrand/rarecreeper/*`).
 
 **Expected Result**:
@@ -145,7 +145,7 @@ Targets the `1.20.1` multi-loader architecture (`:common`, `:forge`, `:neoforge`
 **Test Steps**:
 1. Inspect `fabric.mod.json` `depends` block: verify NO `fabric-api` dependency is declared.
 2. Inspect `quilt.mod.json` `depends` block: verify NO `quilted_fabric_api` or `qsl` dependency is declared, and `intermediate_mappings` is `net.fabricmc:intermediary`.
-3. Inspect `META-INF/mods.toml` inside Forge and NeoForge JARs: verify `forge` and `minecraft` dependency ranges match `[47,)` and `[1.20.1,1.21)`.
+3. Inspect `META-INF/mods.toml` inside Forge (`[49,)`, `[1.20.4,1.21)`) and NeoForge (`[20.4,)`, `[1,)`, `[1.20.4,1.21)`).
 4. Verify `rare_creeper-refmap.json` inside Fabric and Quilt JARs maps `NaturalSpawner` (`isValidSpawnPostitionForType`, `spawnCategoryForChunk`), `MobSpawnSettings`, `MobCategory`, `Creeper`, `Explosion`, `SpawnPlacements`, `ServerLevel$EntityCallbacks`, and `Commands` to Intermediary IDs (`method_*` / `field_*` / `class_*`).
 
 **Expected Result**:

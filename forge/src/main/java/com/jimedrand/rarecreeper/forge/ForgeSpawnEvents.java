@@ -137,7 +137,7 @@ public final class ForgeSpawnEvents {
     @SubscribeEvent
     public static void onExplosionStart(ExplosionEvent.Start event) {
         Explosion explosion = event.getExplosion();
-        if (!(explosion.getExploder() instanceof Creeper)) {
+        if (!(explosion.getDirectSourceEntity() instanceof Creeper)) {
             return;
         }
         ExplosionPolicy policy = RareCreeperRuntime.getExplosionPolicy();
@@ -150,7 +150,7 @@ public final class ForgeSpawnEvents {
 
     @SubscribeEvent
     public static void onExplosionDetonate(ExplosionEvent.Detonate event) {
-        if (event.getExplosion().getExploder() instanceof Creeper
+        if (event.getExplosion().getDirectSourceEntity() instanceof Creeper
                 && RareCreeperRuntime.getExplosionPolicy().shouldPreventBlockDestruction()) {
             event.getAffectedBlocks().clear();
         }
