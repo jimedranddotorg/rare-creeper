@@ -8,16 +8,16 @@ plugins {
     id("rarecreeper.mod-conventions")
 }
 
-val remappedForgeInput by configurations.dependencyScope("remappedForgeInput")
-val remappedForgeArchive by configurations.resolvable("remappedForgeArchive") {
-    extendsFrom(remappedForgeInput)
+val remappedForgeInput = configurations.dependencyScope("remappedForgeInput")
+val remappedForgeArchive = configurations.resolvable("remappedForgeArchive") {
+    extendsFrom(remappedForgeInput.get())
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-forge-jar"))
     }
 }
 
 dependencies {
-    remappedForgeInput(project(":forge"))
+    add(remappedForgeInput.name, project(":forge"))
 }
 
 val archiveOps = extensions.extraProperties["rareCreeperArchiveOps"] as ArchiveOperations
@@ -29,10 +29,10 @@ val jarTask = tasks.named<Jar>(JavaPlugin.JAR_TASK_NAME) {
     )
     archiveClassifier.set("")
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    fromZipFiles(archiveOps, remappedForgeArchive.elements)
+    fromZipFiles(archiveOps, remappedForgeArchive.flatMap { it.elements })
 }
 
-val releaseNeoforgeElements by configurations.consumable("releaseNeoforgeElements") {
+val releaseNeoforgeElements = configurations.consumable("releaseNeoforgeElements") {
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-neoforge-jar"))
     }

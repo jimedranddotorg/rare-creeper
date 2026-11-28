@@ -3,8 +3,10 @@ plugins {
     `java-library`
 }
 
-val mcTag = providers.gradleProperty("minecraft_version").orElse("standalone").get()
-layout.buildDirectory.set(layout.projectDirectory.dir("build/$mcTag"))
+val mcBuildDir = providers.gradleProperty("minecraft_version")
+    .orElse("standalone")
+    .map { "build/$it" }
+layout.buildDirectory.set(layout.projectDirectory.dir(mcBuildDir))
 
 tasks.withType<JavaCompile>().configureEach {
     options.release.set(17)

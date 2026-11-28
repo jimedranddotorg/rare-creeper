@@ -4,6 +4,7 @@ import com.jimedrand.rarecreeper.RareCreeperConstants;
 import com.jimedrand.rarecreeper.RareCreeperRuntime;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.world.BiomeModifier;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -58,7 +59,7 @@ public final class RareCreeperForge {
 
     private static void applyConfig() {
         RareCreeperRuntime.setConfig(ForgeConfigBridge.toConfig());
-        ForgeHostileCapHelper.applyCap(RareCreeperRuntime.getConfig().hostileMobCap());
+        MobCategory.MONSTER.max = RareCreeperRuntime.getConfig().hostileMobCap();
         LOGGER.info("Loaded config: {}", RareCreeperRuntime.getConfig());
     }
 }

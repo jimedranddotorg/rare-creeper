@@ -1,7 +1,7 @@
 # Rare Creeper Test Cases
 
 Authoritative test specifications following AAA structure (`Arrange -> Act -> Assert`).
-Targets the `1.20.1` multi-loader architecture (`:common`, `:forge`, `:neoforge`, `:fabric`, `:quilt`) strictly in the development workspace without deploying to launcher instances.
+Targets the unified multi-version architecture on `main` (`common/`, `build-logic/`, and `versions/{1.20.1,1.21.1,26.3}`) strictly in the development workspace without deploying to launcher instances.
 
 ---
 
@@ -17,10 +17,10 @@ Targets the `1.20.1` multi-loader architecture (`:common`, `:forge`, `:neoforge`
 **Test Steps**:
 1. Construct `RareCreeperConfig.defaults()` and inspect all 13 configuration fields.
 2. Construct `RareCreeperConfig` with out-of-range integers (`500`, `0`, `-99`, `999`), `Double.NaN`, and sub-minimum spawn distances.
-3. Run `./gradlew :common:test --tests "*RareCreeperConfigTest"`.
+3. Run `./gradlew :common:test --tests "*RareCreeperConfigTest"` from each version root.
 
 **Expected Result**:
-- Defaults match `biomeSpawnWeight=1`, `maxPackSize=1`, `additionalSpawnPassChance=0.15`, `maxActiveCreepersPerPlayer=1`, `preventBlockDestruction=true`, `reduceExplosionParticles=true`, `hostileMobCap=70`.
+- Defaults match `biomeSpawnWeight=1`, `maxPackSize=1`, `additionalSpawnPassChance=0.15`, `maxActiveCreepersPerPlayer=1`, `affectSpawners=false`, `affectStructureSpawns=true`, `preventBlockDestruction=true`, `reduceExplosionParticles=true`, `hostileMobCap=70`.
 - Out-of-range values clamp cleanly inside documented bounds without throwing.
 
 **Pass/Fail Criteria**:
@@ -46,7 +46,7 @@ Targets the `1.20.1` multi-loader architecture (`:common`, `:forge`, `:neoforge`
 **Expected Result**:
 - Missing file is created on disk matching defaults.
 - Custom config round-trips identically.
-- Malformed entries safely fall back to defaults while preserving valid entries.
+- Malformed entries fall back to defaults while preserving valid entries.
 
 **Pass/Fail Criteria**:
 - PASS: All assertions pass in `TomlConfigIOTest`.
@@ -102,33 +102,27 @@ Targets the `1.20.1` multi-loader architecture (`:common`, `:forge`, `:neoforge`
 
 ---
 
-### TC-BLD-001: Build and package standalone 1.20.1 artifacts for all Prism modloaders
+### TC-BLD-001: Build and package standalone artifacts for 1.20.1, 1.21.1, and 26.3 across Prism modloaders
 
 **Priority**: P0
 **Type**: Integration
 **Estimated Time**: 5 minutes
 
 **Prerequisites**:
-- Java 17 and Java 21 available
-- Gradle wrapper (`gradle/wrapper/gradle-wrapper.properties`) configured with `-bin.zip` and `distributionSha256Sum`
+- Java 17, Java 21, and Java 25 available
+- Gradle wrapper (`gradle/wrapper/gradle-wrapper.properties`) configured with `-bin.zip` and `distributionSha256Sum` per version root
 
 **Test Steps**:
-1. Run `./gradlew check --no-daemon`.
-2. Inspect `build/release/` and verify the four standalone JARs:
-   - `rare_creeper-1.20.1-forge-2.0.0.jar`
-   - `rare_creeper-1.20.1-neoforge-2.0.0.jar`
-   - `rare_creeper-1.20.1-fabric-2.0.0.jar`
-   - `rare_creeper-1.20.1-quilt-2.0.0.jar`
-3. Inspect each JAR's entries via `jar tf` and metadata (`pack.mcmeta`, `mods.toml`, `fabric.mod.json`, `quilt.mod.json`, `rare_creeper.mixins.json`, `rare_creeper-refmap.json`, `LICENSE`, `com/jimedrand/rarecreeper/*`).
+1. In `versions/1.20.1`, `versions/1.21.1`, and `versions/26.3`, run `./gradlew verifyReleaseVersion check collectReleaseJars -PreleaseModVersion=2.0.0`.
+2. Inspect `versions/<mc>/build/release/` and verify all 12 standalone JARs (`forge`, `neoforge`, `fabric`, `quilt` across `1.20.1`, `1.21.1`, and `26.3`).
+3. Inspect each JAR's entries via `jar tf` and metadata (`pack.mcmeta`, `mods.toml`, `neoforge.mods.toml`, `fabric.mod.json`, `quilt.mod.json`, `rare_creeper.mixins.json`, `LICENSE`, `com/jimedrand/rarecreeper/*`).
 
 **Expected Result**:
-- Build exits `0` with all 4 loader JARs produced.
-- Every JAR embeds `:common` classes, `pack.mcmeta`, `LICENSE`, and loader-specific descriptors with zero external mod dependencies.
-- Forge/NeoForge JARs contain SRG-remapped bytecode and `accesstransformer.cfg` + `reduce_creeper_spawns.json`.
-- Fabric/Quilt JARs contain Intermediary-remapped bytecode and `rare_creeper-refmap.json`.
+- All 3 builds exit `0` with 12 loader JARs produced.
+- Every JAR embeds `:common` classes, version-appropriate `pack.mcmeta`, `LICENSE`, and loader descriptors with zero external mod dependencies.
 
 **Pass/Fail Criteria**:
-- PASS: All 4 artifacts exist, validate cleanly, and require zero external library mods.
+- PASS: All 12 artifacts exist, validate cleanly, and require zero external library mods.
 - FAIL: Missing metadata, unremapped classes, missing `:common` classes, or unexpected dependencies.
 
 ---
@@ -140,19 +134,19 @@ Targets the `1.20.1` multi-loader architecture (`:common`, `:forge`, `:neoforge`
 **Estimated Time**: 2 minutes
 
 **Prerequisites**:
-- All 4 loader JARs built by `TC-BLD-001`
+- All 12 loader JARs built by `TC-BLD-001`
 
 **Test Steps**:
-1. Inspect `fabric.mod.json` `depends` block: verify NO `fabric-api` dependency is declared.
-2. Inspect `quilt.mod.json` `depends` block: verify NO `quilted_fabric_api` or `qsl` dependency is declared, and `intermediate_mappings` is `net.fabricmc:intermediary`.
-3. Inspect `META-INF/mods.toml` inside Forge and NeoForge JARs: verify `forge` and `minecraft` dependency ranges match `[47,)` and `[1.20.1,1.21)`.
-4. Verify `rare_creeper-refmap.json` inside Fabric and Quilt JARs maps `NaturalSpawner` (`isValidSpawnPostitionForType`, `spawnCategoryForChunk`), `MobSpawnSettings`, `MobCategory`, `Creeper`, `Explosion`, `SpawnPlacements`, `ServerLevel$EntityCallbacks`, and `Commands` to Intermediary IDs (`method_*` / `field_*` / `class_*`).
+1. Inspect `fabric.mod.json` `depends` blocks: verify NO `fabric-api` dependency is declared across `1.20.1`, `1.21.1`, and `26.3`.
+2. Inspect `quilt.mod.json` `depends` blocks: verify NO `quilted_fabric_api` or `qsl` dependency is declared (`intermediate_mappings` on `1.20.1`/`1.21.1`; unobfuscated on `26.3`).
+3. Inspect Forge `META-INF/mods.toml` and NeoForge `META-INF/mods.toml` (`1.20.1`) / `META-INF/neoforge.mods.toml` (`1.21.1`, `26.3`) ranges and access transformers.
+4. Verify Mixin bytecode and refmaps (`1.20.1`, `1.21.1`) or unobfuscated `EntityTypes.CREEPER` Java 25 bytecode (`26.3`).
 
 **Expected Result**:
-- All metadata dependencies and refmap entries resolve cleanly with zero missing mappings.
+- All metadata dependencies and Mixin/Forge/NeoForge bytecode resolve cleanly with zero external library dependencies.
 
 **Pass/Fail Criteria**:
-- PASS: Zero unmapped Mixin targets in refmap and zero external library dependencies.
+- PASS: Zero unexpected dependencies and verified bytecode across all 12 JARs.
 - FAIL: Empty refmap entries, wrong `quilt.mod.json` keys, or unexpected external dependencies.
 
 ---
@@ -164,17 +158,17 @@ Targets the `1.20.1` multi-loader architecture (`:common`, `:forge`, `:neoforge`
 **Estimated Time**: 3 minutes
 
 **Prerequisites**:
-- Gradle build scripts and Java sources in place
+- Unified `main` Gradle scripts and Java sources in place
 
 **Test Steps**:
 1. Audit all `*.gradle.kts`, `settings.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml`, `gradle/wrapper/gradle-wrapper.properties`, and `build-logic/` against `gradle-best-practices` rules.
-2. Audit source code for unused imports, dead branches, hardcoded local launcher paths, or raw SRG literals.
-3. Verify `./gradlew check --configuration-cache` or record any third-party plugin configuration-cache constraint transparently.
+2. Audit source code for unused imports, single-use wrappers, dead branches, hardcoded local launcher paths, or stale raw SRG literals.
+3. Verify `./gradlew verifyReleaseVersion check collectReleaseJars` across `versions/{1.20.1,1.21.1,26.3}` with Configuration Cache enabled.
 
 **Expected Result**:
-- Zero High/Medium Gradle best-practice violations introduced by project scripts.
-- Zero hardcoded personal paths or dead SRG literals in Java sources.
+- Shared convention plugins in `build-logic/` eliminate duplicated root/Quilt scripts and configuration-time disk I/O.
+- Zero unused imports or needless single-use wrappers in Java sources.
 
 **Pass/Fail Criteria**:
-- PASS: All build audit checks clean and documented.
+- PASS: All build audit checks clean and verified across all 3 version roots.
 - FAIL: Unfixed Gradle anti-patterns or residual source slop.

@@ -39,7 +39,7 @@ val jarTask = tasks.named<Jar>(JavaPlugin.JAR_TASK_NAME) {
     fromZipFile(archiveOps, commonJarTask.flatMap { it.archiveFile })
 }
 
-val remappedForgeElements by configurations.consumable("remappedForgeElements") {
+val remappedForgeElements = configurations.consumable("remappedForgeElements") {
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-forge-jar"))
     }

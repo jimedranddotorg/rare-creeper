@@ -4,6 +4,7 @@ import com.jimedrand.rarecreeper.RareCreeperConstants;
 import com.jimedrand.rarecreeper.RareCreeperRuntime;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -54,7 +55,7 @@ public final class RareCreeperNeoForge {
 
     private static void applyConfig() {
         RareCreeperRuntime.setConfig(NeoForgeConfigBridge.toConfig());
-        NeoForgeHostileCapHelper.applyCap(RareCreeperRuntime.getConfig().hostileMobCap());
+        MobCategory.MONSTER.max = RareCreeperRuntime.getConfig().hostileMobCap();
         LOGGER.info("Loaded config: {}", RareCreeperRuntime.getConfig());
     }
 }

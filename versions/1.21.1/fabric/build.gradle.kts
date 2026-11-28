@@ -31,16 +31,14 @@ tasks.named<Jar>(JavaPlugin.JAR_TASK_NAME) {
     fromZipFile(archiveOps, commonJarTask.flatMap { it.archiveFile })
 }
 
-tasks.withType<RemapJarTask>().configureEach {
+val remapJarTask = tasks.named<RemapJarTask>("remapJar") {
     archiveClassifier.set("")
 }
 
-val remappedFabricElements by configurations.consumable("remappedFabricElements") {
+val remappedFabricElements = configurations.consumable("remappedFabricElements") {
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-fabric-jar"))
     }
 }
 
-tasks.withType<RemapJarTask>().all {
-    artifacts.add(remappedFabricElements.name, this)
-}
+artifacts.add(remappedFabricElements.name, remapJarTask)

@@ -12,12 +12,9 @@ extensions.extraProperties["rareCreeperArchiveOps"] =
 fun prop(name: String, fallback: String = ""): String =
     providers.gradleProperty(name).orElse(fallback).get()
 
-val localLicense = rootProject.layout.projectDirectory.file("LICENSE")
-val licenseFile = if (localLicense.asFile.exists()) {
-    localLicense
-} else {
-    rootProject.layout.projectDirectory.file("../../LICENSE")
-}
+val licensePath = providers.gradleProperty("rare_creeper_root_prefix")
+    .orElse("")
+    .map { prefix -> "${prefix}LICENSE" }
 
 tasks.named<ProcessResources>(JavaPlugin.PROCESS_RESOURCES_TASK_NAME) {
     val packFormat = prop("pack_format", prop("pack_format_1_20_1", "15"))
@@ -43,7 +40,7 @@ tasks.named<ProcessResources>(JavaPlugin.PROCESS_RESOURCES_TASK_NAME) {
     filesMatching(listOf("META-INF/mods.toml", "META-INF/neoforge.mods.toml", "fabric.mod.json", "quilt.mod.json", "pack.mcmeta")) {
         expand(props)
     }
-    from(licenseFile) {
+    from(rootProject.layout.projectDirectory.file(licensePath)) {
         into("")
     }
 }

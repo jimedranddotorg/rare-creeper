@@ -10,7 +10,7 @@ plugins {
     alias(libs.plugins.moddev.legacyforge)
 }
 
-val mod_id: String by project
+val modId = providers.gradleProperty("mod_id").get()
 
 legacyForge {
     enable {
@@ -20,7 +20,7 @@ legacyForge {
     }
 
     mods {
-        create(mod_id) {
+        create(modId) {
             sourceSet(sourceSets.main.get())
         }
     }
@@ -41,17 +41,15 @@ tasks.named<Jar>(JavaPlugin.JAR_TASK_NAME) {
     fromZipFile(archiveOps, commonJarTask.flatMap { it.archiveFile })
 }
 
-tasks.withType<RemapJar>().configureEach {
+val reobfJarTask = tasks.named<RemapJar>("reobfJar") {
     archiveBaseName.set(baseArchiveName)
     archiveClassifier.set("")
 }
 
-val remappedForgeElements by configurations.consumable("remappedForgeElements") {
+val remappedForgeElements = configurations.consumable("remappedForgeElements") {
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-forge-jar"))
     }
 }
 
-tasks.withType<RemapJar>().all {
-    artifacts.add(remappedForgeElements.name, this)
-}
+artifacts.add(remappedForgeElements.name, reobfJarTask)

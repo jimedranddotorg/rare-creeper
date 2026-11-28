@@ -1,4 +1,3 @@
-import net.neoforged.moddevgradle.dsl.ModDevExtension
 import org.gradle.api.attributes.Usage
 import org.gradle.api.file.ArchiveOperations
 import org.gradle.api.plugins.JavaPlugin
@@ -10,7 +9,7 @@ plugins {
     id("net.neoforged.moddev")
 }
 
-val mod_id: String by project
+val modId = providers.gradleProperty("mod_id").get()
 
 neoForge {
     enable {
@@ -19,7 +18,7 @@ neoForge {
     }
 
     mods {
-        create(mod_id) {
+        create(modId) {
             sourceSet(sourceSets.main.get())
         }
     }
@@ -41,7 +40,7 @@ val jarTask = tasks.named<Jar>(JavaPlugin.JAR_TASK_NAME) {
     fromZipFile(archiveOps, commonJarTask.flatMap { it.archiveFile })
 }
 
-val releaseNeoforgeElements by configurations.consumable("releaseNeoforgeElements") {
+val releaseNeoforgeElements = configurations.consumable("releaseNeoforgeElements") {
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-neoforge-jar"))
     }
