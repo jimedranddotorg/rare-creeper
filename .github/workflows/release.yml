@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Validate tag and build
+        env:
+          MOD_VERSION: ${{ github.ref_name }}
+        run: |
+          MOD_VERSION="${MOD_VERSION#v}"
+          ./gradlew verifyReleaseVersion check --no-daemon \
+            -PreleaseModVersion="$MOD_VERSION"
+
+      - name: Select release artifacts and generate SHA256SUMS
+        run: |
+          mkdir -p release-artifacts
+          shopt -s nullglob
+          select_primary() {
+            local loader="$1"; shift
+            local matches=()
+            local f
+            for f in "$@"; do
+              case "$f" in
+                *-dev.jar|*-sources.jar|*-javadoc.jar) continue ;;
+                *) matches+=( "$f" ) ;;
+              esac
+            done
+            if (( ${#matches[@]} != 1 )); then
+              printf 'Expected one %s primary JAR, found %s: %s\n' \
+                "$loader" "${#matches[@]}" "${matches[*]:-none}" >&2
+              exit 1
+            fi
+            cp "${matches[0]}" release-artifacts/
+          }
+          select_primary forge forge/build/libs/*-forge-*.jar
+          select_primary neoforge neoforge/build/libs/*-neoforge-*.jar
+          select_primary fabric fabric/build/libs/*-fabric-*.jar
+          select_primary quilt quilt/build/libs/*-quilt-*.jar
+          (cd release-artifacts && sha256sum *.jar > SHA256SUMS.txt)
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3
+        with:
+          files: |
+            release-artifacts/*.jar
+            release-artifacts/SHA256SUMS.txt
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-alpha') || contains(github.ref_name, '-beta') || contains(github.ref_name, '-rc') }}

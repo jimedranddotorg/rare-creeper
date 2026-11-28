@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.jimedrand.rarecreeper.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "CommandsMixin",
+    "CreeperMixin",
+    "EntityCallbacksMixin",
+    "ExplosionMixin",
+    "MobCategoryMixin",
+    "MobSpawnSettingsMixin",
+    "NaturalSpawnerMixin",
+    "SpawnPlacementsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
