@@ -31,11 +31,18 @@ public abstract class SpawnPlacementsMixin {
         if (!cir.getReturnValueZ() || entityType != EntityType.CREEPER || spawnType == MobSpawnType.NATURAL) {
             return;
         }
-        SpawnKind kind = switch (spawnType) {
-            case SPAWNER -> SpawnKind.SPAWNER;
-            case STRUCTURE -> SpawnKind.STRUCTURE;
-            default -> SpawnKind.DIRECT_OR_OTHER;
-        };
+        SpawnKind kind;
+        switch (spawnType) {
+            case SPAWNER:
+                kind = SpawnKind.SPAWNER;
+                break;
+            case STRUCTURE:
+                kind = SpawnKind.STRUCTURE;
+                break;
+            default:
+                kind = SpawnKind.DIRECT_OR_OTHER;
+                break;
+        }
 
         ServerLevel level = levelAccessor.getLevel();
         RareCreeperFabric.resyncIfNeeded(level);

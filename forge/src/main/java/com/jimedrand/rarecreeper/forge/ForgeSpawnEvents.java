@@ -63,9 +63,10 @@ public final class ForgeSpawnEvents {
 
     @SubscribeEvent
     public static void onCheckSpawn(LivingSpawnEvent.CheckSpawn event) {
-        if (!(event.getWorld() instanceof ServerLevel level)) {
+        if (!(event.getWorld() instanceof ServerLevel)) {
             return;
         }
+        ServerLevel level = (ServerLevel) event.getWorld();
         SpawnPolicy policy = RareCreeperRuntime.getSpawnPolicy();
 
         if (event.getEntity().getType().getCategory() == MobCategory.MONSTER
@@ -118,21 +119,28 @@ public final class ForgeSpawnEvents {
 
     @SubscribeEvent
     public static void onEntityJoinWorld(EntityJoinWorldEvent event) {
-        if (!event.getWorld().isClientSide() && event.getEntity() instanceof Creeper && event.getWorld() instanceof ServerLevel serverLevel) {
+        if (!event.getWorld().isClientSide()
+                && event.getEntity() instanceof Creeper
+                && event.getWorld() instanceof ServerLevel) {
+            ServerLevel serverLevel = (ServerLevel) event.getWorld();
             RareCreeperRuntime.getTracker().onCreeperAdded(serverLevel.dimension().location().toString());
         }
     }
 
     @SubscribeEvent
     public static void onEntityLeaveWorld(EntityLeaveWorldEvent event) {
-        if (!event.getWorld().isClientSide() && event.getEntity() instanceof Creeper && event.getWorld() instanceof ServerLevel serverLevel) {
+        if (!event.getWorld().isClientSide()
+                && event.getEntity() instanceof Creeper
+                && event.getWorld() instanceof ServerLevel) {
+            ServerLevel serverLevel = (ServerLevel) event.getWorld();
             RareCreeperRuntime.getTracker().onCreeperRemoved(serverLevel.dimension().location().toString());
         }
     }
 
     @SubscribeEvent
     public static void onWorldTick(TickEvent.WorldTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && event.world instanceof ServerLevel serverLevel) {
+        if (event.phase == TickEvent.Phase.END && event.world instanceof ServerLevel) {
+            ServerLevel serverLevel = (ServerLevel) event.world;
             String dimId = serverLevel.dimension().location().toString();
             CreeperTracker tracker = RareCreeperRuntime.getTracker();
             if (tracker.needsResync(dimId, serverLevel.getGameTime())) {
@@ -181,12 +189,16 @@ public final class ForgeSpawnEvents {
     }
 
     private static SpawnKind mapSpawnKind(MobSpawnType spawnType) {
-        return switch (spawnType) {
-            case NATURAL -> SpawnKind.NATURAL;
-            case SPAWNER -> SpawnKind.SPAWNER;
-            case STRUCTURE -> SpawnKind.STRUCTURE;
-            default -> SpawnKind.DIRECT_OR_OTHER;
-        };
+        switch (spawnType) {
+            case NATURAL:
+                return SpawnKind.NATURAL;
+            case SPAWNER:
+                return SpawnKind.SPAWNER;
+            case STRUCTURE:
+                return SpawnKind.STRUCTURE;
+            default:
+                return SpawnKind.DIRECT_OR_OTHER;
+        }
     }
 
     private static double nearestPlayerDistSq(ServerLevel level, double x, double y, double z) {
