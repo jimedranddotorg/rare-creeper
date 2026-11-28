@@ -3,11 +3,10 @@ package com.jimedrand.rarecreeper.forge;
 import com.jimedrand.rarecreeper.RareCreeperConstants;
 import com.jimedrand.rarecreeper.RareCreeperRuntime;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.world.BiomeModifier;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
@@ -20,19 +19,18 @@ import org.slf4j.Logger;
 public final class RareCreeperForge {
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    private static final DeferredRegister<Codec<? extends BiomeModifier>> BIOME_MODIFIER_SERIALIZERS =
+    private static final DeferredRegister<MapCodec<? extends BiomeModifier>> BIOME_MODIFIER_SERIALIZERS =
             DeferredRegister.create(ForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, RareCreeperConstants.MOD_ID);
 
     static {
         BIOME_MODIFIER_SERIALIZERS.register("reduce_creeper_spawns", () -> CreeperBiomeModifier.CODEC);
     }
 
-    @SuppressWarnings("removal")
-    public RareCreeperForge() {
-        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public RareCreeperForge(FMLJavaModLoadingContext context) {
+        IEventBus modBus = context.getModEventBus();
         BIOME_MODIFIER_SERIALIZERS.register(modBus);
 
-        ModLoadingContext.get().registerConfig(
+        context.registerConfig(
                 ModConfig.Type.COMMON,
                 ForgeConfigBridge.SPEC,
                 RareCreeperConstants.CONFIG_FILE_NAME
@@ -41,7 +39,7 @@ public final class RareCreeperForge {
         modBus.addListener(this::onConfigReload);
 
         MinecraftForge.EVENT_BUS.register(ForgeSpawnEvents.class);
-        LOGGER.info("Initialized {} for 1.20.1 (Forge/NeoForge compatible).", RareCreeperConstants.MOD_NAME);
+        LOGGER.info("Initialized {} for Forge 1.21.1.", RareCreeperConstants.MOD_NAME);
     }
 
     private void onConfigLoad(ModConfigEvent.Loading event) {

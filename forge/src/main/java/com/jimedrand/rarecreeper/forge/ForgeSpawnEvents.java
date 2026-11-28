@@ -49,10 +49,7 @@ public final class ForgeSpawnEvents {
             }
         }
 
-        if (event.getEntityType() != EntityType.CREEPER) {
-            return;
-        }
-        if (!event.getDefaultResult()) {
+        if (event.getEntityType() != EntityType.CREEPER || !event.getDefaultResult()) {
             return;
         }
 
@@ -75,7 +72,12 @@ public final class ForgeSpawnEvents {
         if (!allowed) {
             RareCreeperRuntime.getStats().recordCreeperDenied();
             event.setResult(Event.Result.DENY);
-            logDebug("Denied Creeper placement check in {} (kind={}, active={}, players={})", dimId, kind, activeCreepers, playerCount);
+            if (RareCreeperRuntime.getConfig().debugLogging()) {
+                RareCreeperForge.LOGGER.info(
+                        "Denied Creeper placement check in {} (kind={}, active={}, players={})",
+                        dimId, kind, activeCreepers, playerCount
+                );
+            }
         } else {
             RareCreeperRuntime.getStats().recordCreeperAllowed();
         }
@@ -96,7 +98,6 @@ public final class ForgeSpawnEvents {
         CreeperTracker tracker = RareCreeperRuntime.getTracker();
         resyncIfNeeded(level, dimId, tracker);
 
-        // Enforce deterministic gates only here to avoid double-rolling random pass chance.
         RareCreeperConfig config = RareCreeperRuntime.getConfig();
         int maxPerPlayer = config.maxActiveCreepersPerPlayer();
         boolean capHit = maxPerPlayer >= 0 && tracker.getCount(dimId) >= maxPerPlayer * Math.max(1, level.players().size());
@@ -124,8 +125,8 @@ public final class ForgeSpawnEvents {
     }
 
     @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel serverLevel) {
+    public static void onLevelTick(TickEvent.LevelTickEvent.Post event) {
+        if (event.level instanceof ServerLevel serverLevel) {
             String dimId = serverLevel.dimension().location().toString();
             CreeperTracker tracker = RareCreeperRuntime.getTracker();
             if (tracker.needsResync(dimId, serverLevel.getGameTime())) {
@@ -137,7 +138,7 @@ public final class ForgeSpawnEvents {
     @SubscribeEvent
     public static void onExplosionStart(ExplosionEvent.Start event) {
         Explosion explosion = event.getExplosion();
-        if (!(explosion.getExploder() instanceof Creeper)) {
+        if (!(explosion.getDirectSourceEntity() instanceof Creeper)) {
             return;
         }
         ExplosionPolicy policy = RareCreeperRuntime.getExplosionPolicy();
@@ -150,7 +151,7 @@ public final class ForgeSpawnEvents {
 
     @SubscribeEvent
     public static void onExplosionDetonate(ExplosionEvent.Detonate event) {
-        if (event.getExplosion().getExploder() instanceof Creeper
+        if (event.getExplosion().getDirectSourceEntity() instanceof Creeper
                 && RareCreeperRuntime.getExplosionPolicy().shouldPreventBlockDestruction()) {
             event.getAffectedBlocks().clear();
         }
@@ -161,8 +162,8 @@ public final class ForgeSpawnEvents {
         event.getDispatcher().register(
                 Commands.literal("rarecreeper")
                         .then(Commands.literal("status").executes(ctx -> {
-                            String dimId = ctx.getSource().getLevel().dimension().location().toString();
                             ServerLevel level = ctx.getSource().getLevel();
+                            String dimId = level.dimension().location().toString();
                             syncTracker(level, dimId, RareCreeperRuntime.getTracker());
                             ctx.getSource().sendSuccess(
                                     () -> Component.literal(RareCreeperRuntime.formatStatus(dimId)),
@@ -199,11 +200,5 @@ public final class ForgeSpawnEvents {
     private static void syncTracker(ServerLevel level, String dimId, CreeperTracker tracker) {
         int count = level.getEntities(EntityType.CREEPER, creeper -> true).size();
         tracker.syncCount(dimId, count, level.getGameTime());
-    }
-
-    private static void logDebug(String msg, Object... args) {
-        if (RareCreeperRuntime.getConfig().debugLogging()) {
-            RareCreeperForge.LOGGER.info(msg, args);
-        }
     }
 }

@@ -2,15 +2,17 @@ plugins {
     java
 }
 
+val javaTarget = providers.gradleProperty("java_version").map(String::toInt).orElse(21)
+
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(17))
+        languageVersion.set(javaTarget.map(JavaLanguageVersion::of))
     }
 }
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
-    options.release.set(17)
+    options.release.set(javaTarget)
     options.compilerArgs.addAll(listOf("-Xlint:all,-processing"))
 }
 

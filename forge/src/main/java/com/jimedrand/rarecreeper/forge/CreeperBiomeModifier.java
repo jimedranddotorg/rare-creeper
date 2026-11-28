@@ -2,7 +2,7 @@ package com.jimedrand.rarecreeper.forge;
 
 import com.jimedrand.rarecreeper.RareCreeperRuntime;
 import com.jimedrand.rarecreeper.config.RareCreeperConfig;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -15,7 +15,7 @@ import java.util.List;
 
 public final class CreeperBiomeModifier implements BiomeModifier {
     public static final CreeperBiomeModifier INSTANCE = new CreeperBiomeModifier();
-    public static final Codec<CreeperBiomeModifier> CODEC = Codec.unit(() -> INSTANCE);
+    public static final MapCodec<CreeperBiomeModifier> CODEC = MapCodec.unit(INSTANCE);
 
     private CreeperBiomeModifier() {
     }
@@ -39,13 +39,13 @@ public final class CreeperBiomeModifier implements BiomeModifier {
                 if (targetWeight <= 0) {
                     monsters.remove(i);
                 } else {
-                    int minCount = Math.min(data.minCount, maxPack);
-                    int maxCount = Math.min(data.maxCount, maxPack);
+                    int minCount = Math.max(1, Math.min(data.minCount, maxPack));
+                    int maxCount = Math.max(1, Math.min(data.maxCount, maxPack));
                     monsters.set(i, new MobSpawnSettings.SpawnerData(
                             EntityType.CREEPER,
                             targetWeight,
-                            Math.max(1, minCount),
-                            Math.max(1, maxCount)
+                            minCount,
+                            maxCount
                     ));
                 }
             }
@@ -53,7 +53,7 @@ public final class CreeperBiomeModifier implements BiomeModifier {
     }
 
     @Override
-    public Codec<? extends BiomeModifier> codec() {
+    public MapCodec<? extends BiomeModifier> codec() {
         return CODEC;
     }
 }

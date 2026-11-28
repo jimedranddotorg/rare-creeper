@@ -21,7 +21,7 @@ public final class RareCreeperFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         loadConfig();
-        LOGGER.info("Initialized {} for Fabric/Quilt 1.20.1 (config: {})",
+        LOGGER.info("Initialized {} for Fabric/Quilt (config: {})",
                 RareCreeperConstants.MOD_NAME,
                 RareCreeperRuntime.getConfig());
     }
