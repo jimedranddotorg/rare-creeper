@@ -8,6 +8,7 @@ import rarecreeper.fromZipFile
 plugins {
     id("rarecreeper.mod-conventions")
     alias(libs.plugins.fabric.loom)
+    alias(libs.plugins.legacy.looming)
 }
 
 base {
@@ -17,9 +18,12 @@ base {
     )
 }
 
+val mcVersion = providers.gradleProperty("minecraft_version").get()
+val yarnBuild = providers.gradleProperty("yarn_build").get()
+
 dependencies {
     minecraft(libs.minecraft.client)
-    mappings(loom.officialMojangMappings())
+    mappings(legacy.yarn(mcVersion, yarnBuild))
     modImplementation(libs.fabric.loader)
     compileOnly(project(":common"))
 }
@@ -31,16 +35,14 @@ tasks.named<Jar>(JavaPlugin.JAR_TASK_NAME) {
     fromZipFile(archiveOps, commonJarTask.flatMap { it.archiveFile })
 }
 
-tasks.withType<RemapJarTask>().configureEach {
+val remapJarTask = tasks.named<RemapJarTask>("remapJar") {
     archiveClassifier.set("")
 }
 
-val remappedFabricElements by configurations.consumable("remappedFabricElements") {
+val remappedFabricElements = configurations.consumable("remappedFabricElements") {
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-fabric-jar"))
     }
 }
 
-tasks.withType<RemapJarTask>().all {
-    artifacts.add(remappedFabricElements.name, this)
-}
+artifacts.add(remappedFabricElements.name, remapJarTask)

@@ -7,7 +7,6 @@ plugins {
 
 val forgeReleaseInput = configurations.dependencyScope("forgeReleaseInput").get()
 val fabricReleaseInput = configurations.dependencyScope("fabricReleaseInput").get()
-val quiltReleaseInput = configurations.dependencyScope("quiltReleaseInput").get()
 
 val forgeReleaseArchive = configurations.resolvable("forgeReleaseArchive") {
     extendsFrom(forgeReleaseInput)
@@ -21,17 +20,10 @@ val fabricReleaseArchive = configurations.resolvable("fabricReleaseArchive") {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-fabric-jar"))
     }
 }
-val quiltReleaseArchive = configurations.resolvable("quiltReleaseArchive") {
-    extendsFrom(quiltReleaseInput)
-    attributes {
-        attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-quilt-jar"))
-    }
-}
 
 dependencies {
     add(forgeReleaseInput.name, project(":forge"))
     add(fabricReleaseInput.name, project(":fabric"))
-    add(quiltReleaseInput.name, project(":quilt"))
 }
 
 tasks.register<Copy>("collectReleaseJars") {
@@ -39,8 +31,7 @@ tasks.register<Copy>("collectReleaseJars") {
     description = "Collects standalone loader JARs into build/release for verification."
     from(
         forgeReleaseArchive,
-        fabricReleaseArchive,
-        quiltReleaseArchive
+        fabricReleaseArchive
     )
     into(layout.buildDirectory.dir("release"))
 }
@@ -77,7 +68,6 @@ tasks.named(LifecycleBasePlugin.CHECK_TASK_NAME) {
     dependsOn(
         ":common:${LifecycleBasePlugin.CHECK_TASK_NAME}",
         ":forge:${LifecycleBasePlugin.CHECK_TASK_NAME}",
-        ":fabric:${LifecycleBasePlugin.CHECK_TASK_NAME}",
-        ":quilt:${LifecycleBasePlugin.CHECK_TASK_NAME}"
+        ":fabric:${LifecycleBasePlugin.CHECK_TASK_NAME}"
     )
 }

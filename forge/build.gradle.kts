@@ -1,4 +1,3 @@
-import net.neoforged.moddevgradle.legacyforge.tasks.RemapJar
 import org.gradle.api.attributes.Usage
 import org.gradle.api.file.ArchiveOperations
 import org.gradle.api.plugins.JavaPlugin
@@ -7,23 +6,23 @@ import rarecreeper.fromZipFile
 
 plugins {
     id("rarecreeper.mod-conventions")
-    alias(libs.plugins.moddev.legacyforge)
+    alias(libs.plugins.retrofuturagradle)
 }
 
-val mod_id: String by project
-
-legacyForge {
-    enable {
-        forgeVersion = libs.versions.forge.get()
-        isDisableRecompilation = true
-        isObfuscateJar = true
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(8))
     }
+}
 
-    mods {
-        create(mod_id) {
-            sourceSet(sourceSets.main.get())
-        }
-    }
+minecraft {
+    mcVersion.set("1.12.2")
+    mcpMappingChannel.set("stable")
+    mcpMappingVersion.set(libs.versions.forge.mcp.mappings.get())
+}
+
+tasks.deobfuscateMergedJarToSrg.configure {
+    accessTransformerFiles.from(layout.projectDirectory.file("src/main/resources/META-INF/rare_creeper_at.cfg"))
 }
 
 dependencies {
@@ -39,19 +38,20 @@ tasks.named<Jar>(JavaPlugin.JAR_TASK_NAME) {
     archiveBaseName.set(baseArchiveName)
     archiveClassifier.set("dev")
     fromZipFile(archiveOps, commonJarTask.flatMap { it.archiveFile })
+    manifest {
+        attributes("FMLAT" to "rare_creeper_at.cfg")
+    }
 }
 
-tasks.withType<RemapJar>().configureEach {
+val reobfJarTask = tasks.named<Jar>("reobfJar") {
     archiveBaseName.set(baseArchiveName)
     archiveClassifier.set("")
 }
 
-val remappedForgeElements by configurations.consumable("remappedForgeElements") {
+val remappedForgeElements = configurations.consumable("remappedForgeElements") {
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-forge-jar"))
     }
 }
 
-tasks.withType<RemapJar>().all {
-    artifacts.add(remappedForgeElements.name, this)
-}
+artifacts.add(remappedForgeElements.name, reobfJarTask)

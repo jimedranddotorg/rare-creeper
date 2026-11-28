@@ -6,7 +6,8 @@ pluginManagement {
                 excludeGroupByRegex("net\\.minecraftforge.*")
                 excludeGroupByRegex("net\\.fabricmc.*")
                 excludeGroup("fabric-loom")
-                excludeGroupByRegex("org\\.quiltmc.*")
+                excludeGroup("legacy-looming")
+                excludeGroupByRegex("net\\.legacyfabric.*")
             }
         }
         maven {
@@ -18,10 +19,18 @@ pluginManagement {
             }
         }
         maven {
-            name = "NeoForged"
-            url = uri("https://maven.neoforged.net/releases")
+            name = "LegacyFabric"
+            url = uri("https://maven.legacyfabric.net/")
             content {
-                includeGroupByRegex("net\\.neoforged.*")
+                includeGroupByRegex("net\\.legacyfabric.*")
+                includeGroup("legacy-looming")
+            }
+        }
+        maven {
+            name = "GTNH"
+            url = uri("https://nexus.gtnewhorizons.com/repository/public/")
+            content {
+                includeGroupByRegex("com\\.gtnewhorizons.*")
             }
         }
         maven {
@@ -31,18 +40,10 @@ pluginManagement {
                 includeGroupByRegex("net\\.minecraftforge.*")
             }
         }
-        maven {
-            name = "Quilt"
-            url = uri("https://maven.quiltmc.org/repository/release")
-            content {
-                includeGroupByRegex("org\\.quiltmc.*")
-            }
-        }
     }
 }
 
 plugins {
-    id("net.neoforged.moddev.legacyforge.repositories") version "2.0.149"
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
@@ -50,11 +51,10 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
     repositories {
         maven {
-            name = "NeoForged"
-            url = uri("https://maven.neoforged.net/releases/")
+            name = "GTNH"
+            url = uri("https://nexus.gtnewhorizons.com/repository/public/")
             content {
-                includeGroupByRegex("net\\.neoforged.*")
-                includeGroup("de.oceanlabs.mcp")
+                includeGroupByRegex("com\\.gtnewhorizons.*")
             }
         }
         maven {
@@ -72,6 +72,9 @@ dependencyResolutionManagement {
             content {
                 includeGroupByRegex("com\\.mojang.*")
                 includeGroupByRegex("net\\.minecraft.*")
+                includeGroupByRegex("org\\.lwjgl.*")
+                includeGroupByRegex("tv\\.twitch.*")
+                includeGroupByRegex("com\\.paulscode.*")
             }
         }
         maven {
@@ -82,10 +85,10 @@ dependencyResolutionManagement {
             }
         }
         maven {
-            name = "Quilt"
-            url = uri("https://maven.quiltmc.org/repository/release")
+            name = "LegacyFabric"
+            url = uri("https://maven.legacyfabric.net/")
             content {
-                includeGroupByRegex("org\\.quiltmc.*")
+                includeGroupByRegex("net\\.legacyfabric.*")
             }
         }
         maven {
@@ -106,4 +109,3 @@ includeBuild("build-logic")
 include(":common")
 include(":forge")
 include(":fabric")
-include(":quilt")

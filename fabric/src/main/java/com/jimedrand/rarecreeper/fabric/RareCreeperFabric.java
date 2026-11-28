@@ -7,21 +7,23 @@ import com.jimedrand.rarecreeper.config.TomlConfigIO;
 import com.jimedrand.rarecreeper.policy.CreeperTracker;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntityType;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
 import java.nio.file.Path;
 
 public final class RareCreeperFabric implements ModInitializer {
-    public static final Logger LOGGER = LoggerFactory.getLogger(RareCreeperConstants.MOD_ID);
+    public static final Logger LOGGER = LogManager.getLogger(RareCreeperConstants.MOD_ID);
 
     @Override
     public void onInitialize() {
         loadConfig();
-        LOGGER.info("Initialized {} for Fabric/Quilt 1.20.1 (config: {})",
+        LOGGER.info("Initialized {} for LegacyFabric 1.12.2 (config: {})",
                 RareCreeperConstants.MOD_NAME,
                 RareCreeperRuntime.getConfig());
     }
@@ -38,16 +40,36 @@ public final class RareCreeperFabric implements ModInitializer {
         }
     }
 
-    public static void resyncIfNeeded(ServerLevel level) {
-        String dimId = level.dimension().location().toString();
+    public static String dimensionId(World world) {
+        return Integer.toString(world.dimension.getDimensionType().getId());
+    }
+
+    public static void resyncIfNeeded(World world) {
+        String dimId = dimensionId(world);
         CreeperTracker tracker = RareCreeperRuntime.getTracker();
-        if (tracker.needsResync(dimId, level.getGameTime())) {
-            syncTracker(level, dimId, tracker);
+        if (tracker.needsResync(dimId, world.getLastUpdateTime())) {
+            syncTracker(world, dimId, tracker);
         }
     }
 
-    public static void syncTracker(ServerLevel level, String dimId, CreeperTracker tracker) {
-        int count = level.getEntities(EntityType.CREEPER, creeper -> true).size();
-        tracker.syncCount(dimId, count, level.getGameTime());
+    public static void syncTracker(World world, String dimId, CreeperTracker tracker) {
+        int count = 0;
+        for (Entity entity : world.entities) {
+            if (entity instanceof CreeperEntity) {
+                count++;
+            }
+        }
+        tracker.syncCount(dimId, count, world.getLastUpdateTime());
+    }
+
+    public static double nearestPlayerDistSq(World world, double x, double y, double z) {
+        double best = -1.0;
+        for (PlayerEntity player : world.playerEntities) {
+            double distSq = player.squaredDistanceTo(x, y, z);
+            if (best < 0.0 || distSq < best) {
+                best = distSq;
+            }
+        }
+        return best;
     }
 }

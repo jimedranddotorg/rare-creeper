@@ -2,17 +2,17 @@ plugins {
     java
 }
 
-val releaseTarget = providers.gradleProperty("java_version").map(String::toInt).orElse(8)
-
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(17))
+        languageVersion.set(JavaLanguageVersion.of(21))
     }
 }
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
-    options.release.set(releaseTarget)
+    if (project.name != "forge") {
+        options.release.set(8)
+    }
     options.compilerArgs.addAll(listOf("-Xlint:all,-processing"))
 }
 

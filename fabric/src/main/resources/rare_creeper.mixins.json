@@ -4,14 +4,12 @@
   "package": "com.jimedrand.rarecreeper.fabric.mixin",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
-    "CommandsMixin",
-    "CreeperMixin",
+    "BiomeMixin",
+    "CommandManagerMixin",
+    "EntityCategoryMixin",
     "ExplosionMixin",
-    "MobCategoryMixin",
-    "MobSpawnSettingsMixin",
-    "NaturalSpawnerMixin",
-    "ServerLevelMixin",
-    "SpawnPlacementsMixin"
+    "MobSpawnerHelperMixin",
+    "WorldMixin"
   ],
   "injectors": {
     "defaultRequire": 1

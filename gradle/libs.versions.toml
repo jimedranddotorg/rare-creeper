@@ -1,9 +1,10 @@
 [versions]
-minecraft = "1.16.5"
-forge = "1.16.5-36.2.42"
+minecraft = "1.12.2"
+forge-mcp-mappings = "39-1.12"
 fabric-loader = "0.18.4"
 fabric-loom = "1.13.6"
-moddev = "2.0.149"
+legacy-looming = "1.13.2"
+retrofuturagradle = "2.0.6"
 junit = "5.11.4"
 
 [libraries]
@@ -15,4 +16,5 @@ junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform
 
 [plugins]
 fabric-loom = { id = "fabric-loom", version.ref = "fabric-loom" }
-moddev-legacyforge = { id = "net.neoforged.moddev.legacyforge", version.ref = "moddev" }
+legacy-looming = { id = "legacy-looming", version.ref = "legacy-looming" }
+retrofuturagradle = { id = "com.gtnewhorizons.retrofuturagradle", version.ref = "retrofuturagradle" }

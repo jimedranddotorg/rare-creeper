@@ -23,16 +23,12 @@ tasks.named<ProcessResources>(JavaPlugin.PROCESS_RESOURCES_TASK_NAME) {
         "minecraft_version" to prop("minecraft_version"),
         "minecraft_version_range" to prop("minecraft_version_range"),
         "forge_version_range" to prop("forge_version_range"),
-        "forge_loader_version_range" to prop("forge_loader_version_range", "[24,)"),
-        "neoforge_version_range" to prop("neoforge_version_range", "[1,)"),
-        "neoforge_loader_version_range" to prop("neoforge_loader_version_range", "[1,)"),
         "fabric_loader_version" to prop("fabric_loader_min_version"),
-        "quilt_loader_version" to prop("quilt_loader_min_version"),
-        "pack_format" to prop("pack_format", prop("pack_format_1_20_1", "22")),
-        "java_version" to prop("java_version", "17")
+        "pack_format" to prop("pack_format", "3"),
+        "java_version" to prop("java_version", "8")
     )
     inputs.properties(props)
-    filesMatching(listOf("META-INF/mods.toml", "META-INF/neoforge.mods.toml", "fabric.mod.json", "quilt.mod.json", "pack.mcmeta")) {
+    filesMatching(listOf("mcmod.info", "META-INF/mods.toml", "fabric.mod.json", "pack.mcmeta")) {
         expand(props)
     }
     from(rootProject.layout.projectDirectory.file("LICENSE")) {
