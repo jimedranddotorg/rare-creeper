@@ -34,34 +34,13 @@ jobs:
           MOD_VERSION: ${{ github.ref_name }}
         run: |
           MOD_VERSION="${MOD_VERSION#v}"
-          ./gradlew verifyReleaseVersion check --no-daemon \
+          ./gradlew verifyReleaseVersion check collectReleaseJars --no-daemon \
             -PreleaseModVersion="$MOD_VERSION"
 
       - name: Select release artifacts and generate SHA256SUMS
         run: |
           mkdir -p release-artifacts
-          shopt -s nullglob
-          select_primary() {
-            local loader="$1"; shift
-            local matches=()
-            local f
-            for f in "$@"; do
-              case "$f" in
-                *-dev.jar|*-sources.jar|*-javadoc.jar) continue ;;
-                *) matches+=( "$f" ) ;;
-              esac
-            done
-            if (( ${#matches[@]} != 1 )); then
-              printf 'Expected one %s primary JAR, found %s: %s\n' \
-                "$loader" "${#matches[@]}" "${matches[*]:-none}" >&2
-              exit 1
-            fi
-            cp "${matches[0]}" release-artifacts/
-          }
-          select_primary forge forge/build/libs/*-forge-*.jar
-          select_primary neoforge neoforge/build/libs/*-neoforge-*.jar
-          select_primary fabric fabric/build/libs/*-fabric-*.jar
-          select_primary quilt quilt/build/libs/*-quilt-*.jar
+          cp build/release/*.jar release-artifacts/
           (cd release-artifacts && sha256sum *.jar > SHA256SUMS.txt)
 
       - name: Create GitHub Release
