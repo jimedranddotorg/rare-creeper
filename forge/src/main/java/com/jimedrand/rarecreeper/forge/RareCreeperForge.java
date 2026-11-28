@@ -3,35 +3,21 @@ package com.jimedrand.rarecreeper.forge;
 import com.jimedrand.rarecreeper.RareCreeperConstants;
 import com.jimedrand.rarecreeper.RareCreeperRuntime;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Codec;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.world.BiomeModifier;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
 @Mod(RareCreeperConstants.MOD_ID)
 public final class RareCreeperForge {
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    private static final DeferredRegister<Codec<? extends BiomeModifier>> BIOME_MODIFIER_SERIALIZERS =
-            DeferredRegister.create(ForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, RareCreeperConstants.MOD_ID);
-
-    static {
-        BIOME_MODIFIER_SERIALIZERS.register("reduce_creeper_spawns", () -> CreeperBiomeModifier.CODEC);
-    }
-
-    @SuppressWarnings("removal")
     public RareCreeperForge() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        BIOME_MODIFIER_SERIALIZERS.register(modBus);
-
         ModLoadingContext.get().registerConfig(
                 ModConfig.Type.COMMON,
                 ForgeConfigBridge.SPEC,
@@ -41,7 +27,7 @@ public final class RareCreeperForge {
         modBus.addListener(this::onConfigReload);
 
         MinecraftForge.EVENT_BUS.register(ForgeSpawnEvents.class);
-        LOGGER.info("Initialized {} for Forge 1.19.2.", RareCreeperConstants.MOD_NAME);
+        LOGGER.info("Initialized {} for Forge 1.18.2.", RareCreeperConstants.MOD_NAME);
     }
 
     private void onConfigLoad(ModConfigEvent.Loading event) {

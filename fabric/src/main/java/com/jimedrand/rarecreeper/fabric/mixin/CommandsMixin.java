@@ -3,10 +3,9 @@ package com.jimedrand.rarecreeper.fabric.mixin;
 import com.jimedrand.rarecreeper.RareCreeperRuntime;
 import com.jimedrand.rarecreeper.fabric.RareCreeperFabric;
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,11 +21,7 @@ public abstract class CommandsMixin {
     private CommandDispatcher<CommandSourceStack> dispatcher;
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void rareCreeper$registerCommand(
-            Commands.CommandSelection selection,
-            CommandBuildContext context,
-            CallbackInfo ci
-    ) {
+    private void rareCreeper$registerCommand(Commands.CommandSelection selection, CallbackInfo ci) {
         this.dispatcher.register(
                 Commands.literal("rarecreeper")
                         .then(Commands.literal("status").executes(ctx -> {
@@ -34,7 +29,7 @@ public abstract class CommandsMixin {
                             String dimId = level.dimension().location().toString();
                             RareCreeperFabric.syncTracker(level, dimId, RareCreeperRuntime.getTracker());
                             ctx.getSource().sendSuccess(
-                                    Component.literal(RareCreeperRuntime.formatStatus(dimId)),
+                                    new TextComponent(RareCreeperRuntime.formatStatus(dimId)),
                                     false
                             );
                             return 1;
@@ -44,7 +39,7 @@ public abstract class CommandsMixin {
                                 .executes(ctx -> {
                                     RareCreeperFabric.loadConfig();
                                     ctx.getSource().sendSuccess(
-                                            Component.literal("[Rare Creeper] Reloaded config from disk."),
+                                            new TextComponent("[Rare Creeper] Reloaded config from disk."),
                                             true
                                     );
                                     return 1;

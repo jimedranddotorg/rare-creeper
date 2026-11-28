@@ -5,7 +5,6 @@ import com.jimedrand.rarecreeper.fabric.RareCreeperFabric;
 import com.jimedrand.rarecreeper.policy.SpawnKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -15,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Mixin(SpawnPlacements.class)
@@ -25,7 +25,7 @@ public abstract class SpawnPlacementsMixin {
             ServerLevelAccessor levelAccessor,
             MobSpawnType spawnType,
             BlockPos pos,
-            RandomSource random,
+            Random random,
             CallbackInfoReturnable<Boolean> cir
     ) {
         if (!cir.getReturnValueZ() || entityType != EntityType.CREEPER || spawnType == MobSpawnType.NATURAL) {

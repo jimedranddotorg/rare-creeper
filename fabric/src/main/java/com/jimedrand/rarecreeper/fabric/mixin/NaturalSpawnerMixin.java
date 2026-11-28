@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.NaturalSpawner;
-import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -43,7 +43,7 @@ public abstract class NaturalSpawnerMixin {
     private static void rareCreeper$filterHostileAndCreeperSpawns(
             ServerLevel level,
             MobCategory category,
-            StructureManager structureManager,
+            StructureFeatureManager structureManager,
             ChunkGenerator chunkGenerator,
             MobSpawnSettings.SpawnerData spawnerData,
             BlockPos.MutableBlockPos pos,
