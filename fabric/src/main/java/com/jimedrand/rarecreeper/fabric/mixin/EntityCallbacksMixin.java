@@ -13,14 +13,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class EntityCallbacksMixin {
     @Inject(method = "onTrackingStart(Lnet/minecraft/world/entity/Entity;)V", at = @At("TAIL"))
     private void rareCreeper$onCreeperAdded(Entity entity, CallbackInfo ci) {
-        if (entity instanceof Creeper && entity.level() instanceof ServerLevel serverLevel) {
+        if (entity instanceof Creeper && entity.getLevel() instanceof ServerLevel serverLevel) {
             RareCreeperRuntime.getTracker().onCreeperAdded(serverLevel.dimension().location().toString());
         }
     }
 
     @Inject(method = "onTrackingEnd(Lnet/minecraft/world/entity/Entity;)V", at = @At("TAIL"))
     private void rareCreeper$onCreeperRemoved(Entity entity, CallbackInfo ci) {
-        if (entity instanceof Creeper && entity.level() instanceof ServerLevel serverLevel) {
+        if (entity instanceof Creeper && entity.getLevel() instanceof ServerLevel serverLevel) {
             RareCreeperRuntime.getTracker().onCreeperRemoved(serverLevel.dimension().location().toString());
         }
     }

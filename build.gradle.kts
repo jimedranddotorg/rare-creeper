@@ -5,30 +5,23 @@ plugins {
     base
 }
 
-val forgeReleaseInput by configurations.dependencyScope("forgeReleaseInput")
-val neoforgeReleaseInput by configurations.dependencyScope("neoforgeReleaseInput")
-val fabricReleaseInput by configurations.dependencyScope("fabricReleaseInput")
-val quiltReleaseInput by configurations.dependencyScope("quiltReleaseInput")
+val forgeReleaseInput = configurations.dependencyScope("forgeReleaseInput").get()
+val fabricReleaseInput = configurations.dependencyScope("fabricReleaseInput").get()
+val quiltReleaseInput = configurations.dependencyScope("quiltReleaseInput").get()
 
-val forgeReleaseArchive by configurations.resolvable("forgeReleaseArchive") {
+val forgeReleaseArchive = configurations.resolvable("forgeReleaseArchive") {
     extendsFrom(forgeReleaseInput)
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-forge-jar"))
     }
 }
-val neoforgeReleaseArchive by configurations.resolvable("neoforgeReleaseArchive") {
-    extendsFrom(neoforgeReleaseInput)
-    attributes {
-        attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-neoforge-jar"))
-    }
-}
-val fabricReleaseArchive by configurations.resolvable("fabricReleaseArchive") {
+val fabricReleaseArchive = configurations.resolvable("fabricReleaseArchive") {
     extendsFrom(fabricReleaseInput)
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-fabric-jar"))
     }
 }
-val quiltReleaseArchive by configurations.resolvable("quiltReleaseArchive") {
+val quiltReleaseArchive = configurations.resolvable("quiltReleaseArchive") {
     extendsFrom(quiltReleaseInput)
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-quilt-jar"))
@@ -36,10 +29,9 @@ val quiltReleaseArchive by configurations.resolvable("quiltReleaseArchive") {
 }
 
 dependencies {
-    forgeReleaseInput(project(":forge"))
-    neoforgeReleaseInput(project(":neoforge"))
-    fabricReleaseInput(project(":fabric"))
-    quiltReleaseInput(project(":quilt"))
+    add(forgeReleaseInput.name, project(":forge"))
+    add(fabricReleaseInput.name, project(":fabric"))
+    add(quiltReleaseInput.name, project(":quilt"))
 }
 
 tasks.register<Copy>("collectReleaseJars") {
@@ -47,7 +39,6 @@ tasks.register<Copy>("collectReleaseJars") {
     description = "Collects standalone loader JARs into build/release for verification."
     from(
         forgeReleaseArchive,
-        neoforgeReleaseArchive,
         fabricReleaseArchive,
         quiltReleaseArchive
     )
@@ -86,7 +77,6 @@ tasks.named(LifecycleBasePlugin.CHECK_TASK_NAME) {
     dependsOn(
         ":common:${LifecycleBasePlugin.CHECK_TASK_NAME}",
         ":forge:${LifecycleBasePlugin.CHECK_TASK_NAME}",
-        ":neoforge:${LifecycleBasePlugin.CHECK_TASK_NAME}",
         ":fabric:${LifecycleBasePlugin.CHECK_TASK_NAME}",
         ":quilt:${LifecycleBasePlugin.CHECK_TASK_NAME}"
     )

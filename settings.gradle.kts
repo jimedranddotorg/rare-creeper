@@ -58,13 +58,6 @@ dependencyResolutionManagement {
             }
         }
         maven {
-            name = "NeoForgedMojangMeta"
-            url = uri("https://maven.neoforged.net/mojang-meta/")
-            content {
-                includeGroup("net.neoforged")
-            }
-        }
-        maven {
             name = "MinecraftForge"
             url = uri("https://maven.minecraftforge.net/")
             content {
@@ -112,6 +105,5 @@ includeBuild("build-logic")
 
 include(":common")
 include(":forge")
-include(":neoforge")
 include(":fabric")
 include(":quilt")

@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        platform: [forge, neoforge, fabric, quilt]
+        platform: [forge, fabric, quilt]
       fail-fast: false
 
     steps:

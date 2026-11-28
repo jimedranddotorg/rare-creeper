@@ -1,7 +1,6 @@
 [versions]
-minecraft = "1.20.4"
-forge = "1.20.4-49.2.13"
-neoforge = "20.4.253"
+minecraft = "1.19.2"
+forge = "1.19.2-43.5.2"
 fabric-loader = "0.18.4"
 fabric-loom = "1.13.6"
 moddev = "2.0.149"
@@ -16,5 +15,4 @@ junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform
 
 [plugins]
 fabric-loom = { id = "fabric-loom", version.ref = "fabric-loom" }
-moddev = { id = "net.neoforged.moddev", version.ref = "moddev" }
 moddev-legacyforge = { id = "net.neoforged.moddev.legacyforge", version.ref = "moddev" }

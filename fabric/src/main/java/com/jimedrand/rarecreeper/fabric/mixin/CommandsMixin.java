@@ -34,7 +34,7 @@ public abstract class CommandsMixin {
                             String dimId = level.dimension().location().toString();
                             RareCreeperFabric.syncTracker(level, dimId, RareCreeperRuntime.getTracker());
                             ctx.getSource().sendSuccess(
-                                    () -> Component.literal(RareCreeperRuntime.formatStatus(dimId)),
+                                    Component.literal(RareCreeperRuntime.formatStatus(dimId)),
                                     false
                             );
                             return 1;
@@ -44,7 +44,7 @@ public abstract class CommandsMixin {
                                 .executes(ctx -> {
                                     RareCreeperFabric.loadConfig();
                                     ctx.getSource().sendSuccess(
-                                            () -> Component.literal("[Rare Creeper] Reloaded config from disk."),
+                                            Component.literal("[Rare Creeper] Reloaded config from disk."),
                                             true
                                     );
                                     return 1;
