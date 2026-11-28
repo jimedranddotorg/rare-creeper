@@ -3,7 +3,7 @@
 ## [2.0.0] — 2026-11-28
 
 ### Added
-- Multi-loader `1.20.1` support for Forge, NeoForge, Fabric, and Quilt with zero external library mod dependencies.
+- Multi-loader `26.3` support for Forge (`66.1.9`), NeoForge (`26.3.0.118`), Fabric, and Quilt with zero external library mod dependencies.
 - `pack.mcmeta` metadata and `/rarecreeper status` diagnostic command (plus `/rarecreeper reload` on Fabric/Quilt).
 - Load-time biome spawn-weight modification across vanilla and modded biomes so Creepers are rarely selected before expensive light checks run.
 - Per-dimension active Creeper cap per player (`maxActiveCreepersPerPlayer`) to stop cave accumulation.

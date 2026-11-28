@@ -14,14 +14,14 @@ public abstract class EntityCallbacksMixin {
     @Inject(method = "onTrackingStart(Lnet/minecraft/world/entity/Entity;)V", at = @At("TAIL"))
     private void rareCreeper$onCreeperAdded(Entity entity, CallbackInfo ci) {
         if (entity instanceof Creeper && entity.level() instanceof ServerLevel serverLevel) {
-            RareCreeperRuntime.getTracker().onCreeperAdded(serverLevel.dimension().location().toString());
+            RareCreeperRuntime.getTracker().onCreeperAdded(serverLevel.dimension().identifier().toString());
         }
     }
 
     @Inject(method = "onTrackingEnd(Lnet/minecraft/world/entity/Entity;)V", at = @At("TAIL"))
     private void rareCreeper$onCreeperRemoved(Entity entity, CallbackInfo ci) {
         if (entity instanceof Creeper && entity.level() instanceof ServerLevel serverLevel) {
-            RareCreeperRuntime.getTracker().onCreeperRemoved(serverLevel.dimension().location().toString());
+            RareCreeperRuntime.getTracker().onCreeperRemoved(serverLevel.dimension().identifier().toString());
         }
     }
 }

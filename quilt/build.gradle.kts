@@ -8,16 +8,16 @@ plugins {
     id("rarecreeper.mod-conventions")
 }
 
-val remappedFabricInput by configurations.dependencyScope("remappedFabricInput")
-val remappedFabricArchive by configurations.resolvable("remappedFabricArchive") {
+val remappedFabricInput = configurations.dependencyScope("remappedFabricInput").get()
+val remappedFabricArchive = configurations.resolvable("remappedFabricArchive") {
     extendsFrom(remappedFabricInput)
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-fabric-jar"))
     }
-}
+}.get()
 
 dependencies {
-    remappedFabricInput(project(":fabric"))
+    add(remappedFabricInput.name, project(":fabric"))
 }
 
 val archiveOps = extensions.extraProperties["rareCreeperArchiveOps"] as ArchiveOperations
@@ -36,7 +36,7 @@ val jarTask = tasks.named<Jar>(JavaPlugin.JAR_TASK_NAME) {
     )
 }
 
-val releaseQuiltElements by configurations.consumable("releaseQuiltElements") {
+val releaseQuiltElements = configurations.consumable("releaseQuiltElements") {
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-quilt-jar"))
     }

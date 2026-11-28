@@ -7,6 +7,7 @@ import com.jimedrand.rarecreeper.policy.SpawnPolicy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.StructureManager;
@@ -55,12 +56,12 @@ public abstract class NaturalSpawnerMixin {
             cir.setReturnValue(false);
             return;
         }
-        if (spawnerData.type != EntityType.CREEPER) {
+        if (spawnerData.type() != EntityTypes.CREEPER) {
             return;
         }
 
         RareCreeperFabric.resyncIfNeeded(level);
-        String dimId = level.dimension().location().toString();
+        String dimId = level.dimension().identifier().toString();
         int activeCreepers = RareCreeperRuntime.getTracker().getCount(dimId);
         int playerCount = level.players().size();
 

@@ -6,8 +6,9 @@ import com.jimedrand.rarecreeper.policy.SpawnKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,15 +24,15 @@ public abstract class SpawnPlacementsMixin {
     private static void rareCreeper$filterNonNaturalCreeperPlacements(
             EntityType<?> entityType,
             ServerLevelAccessor levelAccessor,
-            MobSpawnType spawnType,
+            EntitySpawnReason spawnReason,
             BlockPos pos,
             RandomSource random,
             CallbackInfoReturnable<Boolean> cir
     ) {
-        if (!cir.getReturnValueZ() || entityType != EntityType.CREEPER || spawnType == MobSpawnType.NATURAL) {
+        if (!cir.getReturnValueZ() || entityType != EntityTypes.CREEPER || spawnReason == EntitySpawnReason.NATURAL) {
             return;
         }
-        SpawnKind kind = switch (spawnType) {
+        SpawnKind kind = switch (spawnReason) {
             case SPAWNER -> SpawnKind.SPAWNER;
             case STRUCTURE -> SpawnKind.STRUCTURE;
             default -> SpawnKind.DIRECT_OR_OTHER;
@@ -39,7 +40,7 @@ public abstract class SpawnPlacementsMixin {
 
         ServerLevel level = levelAccessor.getLevel();
         RareCreeperFabric.resyncIfNeeded(level);
-        String dimId = level.dimension().location().toString();
+        String dimId = level.dimension().identifier().toString();
         int activeCreepers = RareCreeperRuntime.getTracker().getCount(dimId);
         int playerCount = level.players().size();
 

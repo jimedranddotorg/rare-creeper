@@ -12,7 +12,6 @@
       },
       "license": "${mod_license}"
     },
-    "intermediate_mappings": "net.fabricmc:intermediary",
     "entrypoints": {
       "main": [
         "com.jimedrand.rarecreeper.fabric.RareCreeperFabric"

@@ -1,4 +1,3 @@
-import net.fabricmc.loom.task.RemapJarTask
 import org.gradle.api.attributes.Usage
 import org.gradle.api.file.ArchiveOperations
 import org.gradle.api.plugins.JavaPlugin
@@ -19,28 +18,22 @@ base {
 
 dependencies {
     minecraft(libs.minecraft.client)
-    mappings(loom.officialMojangMappings())
-    modImplementation(libs.fabric.loader)
+    implementation(libs.fabric.loader)
     compileOnly(project(":common"))
 }
 
 val archiveOps = extensions.extraProperties["rareCreeperArchiveOps"] as ArchiveOperations
 val commonJarTask = project(":common").tasks.named<Jar>(JavaPlugin.JAR_TASK_NAME)
 
-tasks.named<Jar>(JavaPlugin.JAR_TASK_NAME) {
+val jarTask = tasks.named<Jar>(JavaPlugin.JAR_TASK_NAME) {
+    archiveClassifier.set("")
     fromZipFile(archiveOps, commonJarTask.flatMap { it.archiveFile })
 }
 
-tasks.withType<RemapJarTask>().configureEach {
-    archiveClassifier.set("")
-}
-
-val remappedFabricElements by configurations.consumable("remappedFabricElements") {
+val remappedFabricElements = configurations.consumable("remappedFabricElements") {
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-fabric-jar"))
     }
 }
 
-tasks.withType<RemapJarTask>().all {
-    artifacts.add(remappedFabricElements.name, this)
-}
+artifacts.add(remappedFabricElements.name, jarTask)

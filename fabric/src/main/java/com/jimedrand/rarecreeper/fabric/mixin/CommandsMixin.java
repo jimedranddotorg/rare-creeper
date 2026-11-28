@@ -31,7 +31,7 @@ public abstract class CommandsMixin {
                 Commands.literal("rarecreeper")
                         .then(Commands.literal("status").executes(ctx -> {
                             ServerLevel level = ctx.getSource().getLevel();
-                            String dimId = level.dimension().location().toString();
+                            String dimId = level.dimension().identifier().toString();
                             RareCreeperFabric.syncTracker(level, dimId, RareCreeperRuntime.getTracker());
                             ctx.getSource().sendSuccess(
                                     () -> Component.literal(RareCreeperRuntime.formatStatus(dimId)),
@@ -40,7 +40,7 @@ public abstract class CommandsMixin {
                             return 1;
                         }))
                         .then(Commands.literal("reload")
-                                .requires(src -> src.hasPermission(2))
+                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                 .executes(ctx -> {
                                     RareCreeperFabric.loadConfig();
                                     ctx.getSource().sendSuccess(

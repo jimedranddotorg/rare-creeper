@@ -10,12 +10,14 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ServerExplosion;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -35,7 +37,8 @@ public final class NeoForgeSpawnEvents {
         ServerLevel level = event.getLevel().getLevel();
         SpawnPolicy policy = RareCreeperRuntime.getSpawnPolicy();
 
-        if (event.getEntityType().getCategory() == MobCategory.MONSTER && event.getSpawnType() == MobSpawnType.NATURAL) {
+        if (event.getEntityType().getCategory() == MobCategory.MONSTER
+                && event.getSpawnType() == EntitySpawnReason.NATURAL) {
             if (!policy.shouldRunHostileSpawnCycle(level.getGameTime())) {
                 RareCreeperRuntime.getStats().recordHostileCycleSkipped();
                 event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
@@ -48,12 +51,12 @@ public final class NeoForgeSpawnEvents {
             }
         }
 
-        if (event.getEntityType() != EntityType.CREEPER || !event.getDefaultResult()) {
+        if (event.getEntityType() != EntityTypes.CREEPER || !event.getDefaultResult()) {
             return;
         }
 
         SpawnKind kind = mapSpawnKind(event.getSpawnType());
-        String dimId = level.dimension().location().toString();
+        String dimId = level.dimension().identifier().toString();
         CreeperTracker tracker = RareCreeperRuntime.getTracker();
         resyncIfNeeded(level, dimId, tracker);
 
@@ -84,7 +87,7 @@ public final class NeoForgeSpawnEvents {
 
     @SubscribeEvent
     public static void onPositionCheck(MobSpawnEvent.PositionCheck event) {
-        if (event.getEntity().getType() != EntityType.CREEPER) {
+        if (event.getEntity().getType() != EntityTypes.CREEPER) {
             return;
         }
         SpawnKind kind = mapSpawnKind(event.getSpawnType());
@@ -93,7 +96,7 @@ public final class NeoForgeSpawnEvents {
         }
 
         ServerLevel level = event.getLevel().getLevel();
-        String dimId = level.dimension().location().toString();
+        String dimId = level.dimension().identifier().toString();
         CreeperTracker tracker = RareCreeperRuntime.getTracker();
         resyncIfNeeded(level, dimId, tracker);
 
@@ -112,21 +115,21 @@ public final class NeoForgeSpawnEvents {
     @SubscribeEvent
     public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof Creeper && event.getLevel() instanceof ServerLevel serverLevel) {
-            RareCreeperRuntime.getTracker().onCreeperAdded(serverLevel.dimension().location().toString());
+            RareCreeperRuntime.getTracker().onCreeperAdded(serverLevel.dimension().identifier().toString());
         }
     }
 
     @SubscribeEvent
     public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof Creeper && event.getLevel() instanceof ServerLevel serverLevel) {
-            RareCreeperRuntime.getTracker().onCreeperRemoved(serverLevel.dimension().location().toString());
+            RareCreeperRuntime.getTracker().onCreeperRemoved(serverLevel.dimension().identifier().toString());
         }
     }
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel serverLevel) {
-            String dimId = serverLevel.dimension().location().toString();
+            String dimId = serverLevel.dimension().identifier().toString();
             CreeperTracker tracker = RareCreeperRuntime.getTracker();
             if (tracker.needsResync(dimId, serverLevel.getGameTime())) {
                 syncTracker(serverLevel, dimId, tracker);
@@ -136,7 +139,7 @@ public final class NeoForgeSpawnEvents {
 
     @SubscribeEvent
     public static void onExplosionStart(ExplosionEvent.Start event) {
-        Explosion explosion = event.getExplosion();
+        ServerExplosion explosion = event.getExplosion();
         if (!(explosion.getDirectSourceEntity() instanceof Creeper)) {
             return;
         }
@@ -162,7 +165,7 @@ public final class NeoForgeSpawnEvents {
                 Commands.literal("rarecreeper")
                         .then(Commands.literal("status").executes(ctx -> {
                             ServerLevel level = ctx.getSource().getLevel();
-                            String dimId = level.dimension().location().toString();
+                            String dimId = level.dimension().identifier().toString();
                             syncTracker(level, dimId, RareCreeperRuntime.getTracker());
                             ctx.getSource().sendSuccess(
                                     () -> Component.literal(RareCreeperRuntime.formatStatus(dimId)),
@@ -173,8 +176,8 @@ public final class NeoForgeSpawnEvents {
         );
     }
 
-    private static SpawnKind mapSpawnKind(MobSpawnType spawnType) {
-        return switch (spawnType) {
+    private static SpawnKind mapSpawnKind(EntitySpawnReason reason) {
+        return switch (reason) {
             case NATURAL -> SpawnKind.NATURAL;
             case SPAWNER -> SpawnKind.SPAWNER;
             case STRUCTURE -> SpawnKind.STRUCTURE;
@@ -197,7 +200,7 @@ public final class NeoForgeSpawnEvents {
     }
 
     private static void syncTracker(ServerLevel level, String dimId, CreeperTracker tracker) {
-        int count = level.getEntities(EntityType.CREEPER, creeper -> true).size();
+        int count = level.getEntities(EntityTypes.CREEPER, creeper -> true).size();
         tracker.syncCount(dimId, count, level.getGameTime());
     }
 }

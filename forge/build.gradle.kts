@@ -18,11 +18,24 @@ neoForge {
 }
 
 dependencies {
-    compileOnly(variantOf(libs.forge.universal) { classifier("universal") })
-    compileOnly(libs.forge.fmlcore)
-    compileOnly(libs.forge.javafmllanguage)
-    compileOnly(libs.forge.eventbus)
-    compileOnly(libs.forge.spi)
+    compileOnly(variantOf(libs.forge.universal) { classifier("universal") }) {
+        exclude(group = "org.jspecify", module = "jspecify")
+    }
+    compileOnly(libs.forge.fmlcore) {
+        exclude(group = "org.jspecify", module = "jspecify")
+    }
+    compileOnly(libs.forge.javafmllanguage) {
+        exclude(group = "org.jspecify", module = "jspecify")
+    }
+    compileOnly(libs.forge.eventbus) {
+        exclude(group = "org.jspecify", module = "jspecify")
+    }
+    compileOnly(libs.forge.spi) {
+        exclude(group = "org.jspecify", module = "jspecify")
+    }
+    compileOnly(libs.forge.coremods) {
+        exclude(group = "org.jspecify", module = "jspecify")
+    }
     compileOnly(libs.nightconfig.core)
     compileOnly(libs.nightconfig.toml)
     compileOnly(project(":common"))
@@ -39,7 +52,7 @@ val jarTask = tasks.named<Jar>(JavaPlugin.JAR_TASK_NAME) {
     fromZipFile(archiveOps, commonJarTask.flatMap { it.archiveFile })
 }
 
-val remappedForgeElements by configurations.consumable("remappedForgeElements") {
+val remappedForgeElements = configurations.consumable("remappedForgeElements") {
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named("rare-creeper-forge-jar"))
     }

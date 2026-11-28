@@ -1,14 +1,14 @@
 [versions]
-minecraft = "1.21.1"
-neoform = "1.21.1-20240808.144430"
-forge = "1.21.1-52.1.21"
-forge-eventbus = "6.2.33"
-forge-spi = "7.1.5"
+minecraft = "26.3"
+neoform = "26.3-1"
+forge = "26.3-66.1.9"
+forge-eventbus = "7.0.6"
+forge-spi = "8.0.0"
+forge-coremods = "5.3.1"
 nightconfig = "3.7.4"
-neoforge = "21.1.268"
+neoforge = "26.3.0.118"
 fabric-loader = "0.20.1"
-fabric-loom = "1.13.6"
-moddev = "2.0.149"
+fabric-loom = "1.19.6"
 junit = "6.1.3"
 
 [libraries]
@@ -18,6 +18,7 @@ forge-fmlcore = { group = "net.minecraftforge", name = "fmlcore", version.ref = 
 forge-javafmllanguage = { group = "net.minecraftforge", name = "javafmllanguage", version.ref = "forge" }
 forge-eventbus = { group = "net.minecraftforge", name = "eventbus", version.ref = "forge-eventbus" }
 forge-spi = { group = "net.minecraftforge", name = "forgespi", version.ref = "forge-spi" }
+forge-coremods = { group = "net.minecraftforge", name = "coremods-api", version.ref = "forge-coremods" }
 nightconfig-core = { group = "com.electronwill.night-config", name = "core", version.ref = "nightconfig" }
 nightconfig-toml = { group = "com.electronwill.night-config", name = "toml", version.ref = "nightconfig" }
 fabric-loader = { group = "net.fabricmc", name = "fabric-loader", version.ref = "fabric-loader" }
@@ -26,4 +27,4 @@ junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
 junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
 
 [plugins]
-fabric-loom = { id = "fabric-loom", version.ref = "fabric-loom" }
+fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "fabric-loom" }

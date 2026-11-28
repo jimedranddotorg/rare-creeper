@@ -4,9 +4,8 @@ import com.jimedrand.rarecreeper.RareCreeperConstants;
 import com.jimedrand.rarecreeper.RareCreeperRuntime;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.world.BiomeModifier;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
@@ -27,19 +26,19 @@ public final class RareCreeperForge {
     }
 
     public RareCreeperForge(FMLJavaModLoadingContext context) {
-        IEventBus modBus = context.getModEventBus();
-        BIOME_MODIFIER_SERIALIZERS.register(modBus);
+        BusGroup modBusGroup = context.getModBusGroup();
+        BIOME_MODIFIER_SERIALIZERS.register(modBusGroup);
 
         context.registerConfig(
                 ModConfig.Type.COMMON,
                 ForgeConfigBridge.SPEC,
                 RareCreeperConstants.CONFIG_FILE_NAME
         );
-        modBus.addListener(this::onConfigLoad);
-        modBus.addListener(this::onConfigReload);
+        ModConfigEvent.Loading.getBus(modBusGroup).addListener(this::onConfigLoad);
+        ModConfigEvent.Reloading.getBus(modBusGroup).addListener(this::onConfigReload);
 
-        MinecraftForge.EVENT_BUS.register(ForgeSpawnEvents.class);
-        LOGGER.info("Initialized {} for Forge 1.21.1.", RareCreeperConstants.MOD_NAME);
+        ForgeSpawnEvents.register();
+        LOGGER.info("Initialized {} for Forge 26.3.", RareCreeperConstants.MOD_NAME);
     }
 
     private void onConfigLoad(ModConfigEvent.Loading event) {
