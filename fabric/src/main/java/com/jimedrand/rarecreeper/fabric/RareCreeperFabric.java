@@ -9,7 +9,6 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,7 +47,7 @@ public final class RareCreeperFabric implements ModInitializer {
     }
 
     public static void syncTracker(ServerLevel level, String dimId, CreeperTracker tracker) {
-        int count = level.getEntities(EntityTypes.CREEPER, creeper -> true).size();
+        int count = level.getEntities(EntityType.CREEPER, creeper -> true).size();
         tracker.syncCount(dimId, count, level.getGameTime());
     }
 }

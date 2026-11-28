@@ -4,11 +4,7 @@ import com.jimedrand.rarecreeper.RareCreeperRuntime;
 import com.jimedrand.rarecreeper.config.RareCreeperConfig;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
-import net.minecraft.util.valueproviders.ConstantInt;
-import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import org.spongepowered.asm.mixin.Mixin;
@@ -41,7 +37,7 @@ public abstract class MobSpawnSettingsMixin {
         List<Weighted<MobSpawnSettings.SpawnerData>> original = monsters.unwrap();
         boolean hasCreeper = false;
         for (Weighted<MobSpawnSettings.SpawnerData> entry : original) {
-            if (entry.value().type() == EntityTypes.CREEPER) {
+            if (entry.value().type() == EntityType.CREEPER) {
                 hasCreeper = true;
                 break;
             }
@@ -57,15 +53,12 @@ public abstract class MobSpawnSettingsMixin {
         WeightedList.Builder<MobSpawnSettings.SpawnerData> updated = WeightedList.builder();
         for (Weighted<MobSpawnSettings.SpawnerData> entry : original) {
             MobSpawnSettings.SpawnerData data = entry.value();
-            if (data.type() != EntityTypes.CREEPER) {
+            if (data.type() != EntityType.CREEPER) {
                 updated.add(data, entry.weight());
             } else if (targetWeight > 0) {
-                int minCount = Math.max(1, Math.min(data.count().minInclusive(), maxPack));
-                int maxCount = Math.max(minCount, Math.min(data.count().maxInclusive(), maxPack));
-                IntProvider count = minCount == maxCount
-                        ? ConstantInt.of(minCount)
-                        : UniformInt.of(minCount, maxCount);
-                updated.add(new MobSpawnSettings.SpawnerData(EntityTypes.CREEPER, count), targetWeight);
+                int minCount = Math.max(1, Math.min(data.minCount(), maxPack));
+                int maxCount = Math.max(minCount, Math.min(data.maxCount(), maxPack));
+                updated.add(new MobSpawnSettings.SpawnerData(EntityType.CREEPER, minCount, maxCount), targetWeight);
             }
         }
 

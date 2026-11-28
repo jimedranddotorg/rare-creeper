@@ -6,14 +6,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
-import net.minecraft.util.valueproviders.ConstantInt;
-import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.attribute.EnvironmentAttributeMap;
-import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.attribute.modifier.MobSpawnSettingsModifier;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
@@ -35,15 +28,7 @@ public final class CreeperBiomeModifier implements BiomeModifier {
         if (phase != Phase.MODIFY) {
             return;
         }
-        EnvironmentAttributeMap.Entry<?, ?> attrEntry =
-                builder.attributes().entries.get(EnvironmentAttributes.NATURAL_MOB_SPAWNS);
-        if (attrEntry == null
-                || attrEntry.modifier() != MobSpawnSettingsModifier.overlay()
-                || !(attrEntry.argument() instanceof MobSpawnSettings current)) {
-            return;
-        }
-
-        MobSpawnSettingsBuilder spawnBuilder = new MobSpawnSettingsBuilder(current);
+        MobSpawnSettingsBuilder spawnBuilder = builder.getMobSpawnSettings();
         List<Weighted<MobSpawnSettings.SpawnerData>> existing =
                 spawnBuilder.getSpawner(MobCategory.MONSTER).build().unwrap();
         if (existing.isEmpty()) {
@@ -52,7 +37,7 @@ public final class CreeperBiomeModifier implements BiomeModifier {
 
         boolean hasCreeper = false;
         for (Weighted<MobSpawnSettings.SpawnerData> entry : existing) {
-            if (entry.value().type() == EntityTypes.CREEPER) {
+            if (entry.value().type() == EntityType.CREEPER) {
                 hasCreeper = true;
                 break;
             }
@@ -68,25 +53,17 @@ public final class CreeperBiomeModifier implements BiomeModifier {
 
         for (Weighted<MobSpawnSettings.SpawnerData> entry : existing) {
             MobSpawnSettings.SpawnerData data = entry.value();
-            if (data.type() != EntityTypes.CREEPER) {
+            if (data.type() != EntityType.CREEPER) {
                 rewritten.add(data, entry.weight());
             } else if (targetWeight > 0) {
-                int minCount = Math.max(1, Math.min(data.count().minInclusive(), maxPack));
-                int maxCount = Math.max(minCount, Math.min(data.count().maxInclusive(), maxPack));
-                IntProvider count = minCount == maxCount
-                        ? ConstantInt.of(minCount)
-                        : UniformInt.of(minCount, maxCount);
-                rewritten.add(new MobSpawnSettings.SpawnerData(EntityTypes.CREEPER, count), targetWeight);
+                int minCount = Math.max(1, Math.min(data.minCount(), maxPack));
+                int maxCount = Math.max(minCount, Math.min(data.maxCount(), maxPack));
+                rewritten.add(new MobSpawnSettings.SpawnerData(EntityType.CREEPER, minCount, maxCount), targetWeight);
             }
         }
 
         spawnBuilder.noSpawns(MobCategory.MONSTER);
         spawnBuilder.addAllSpawns(MobCategory.MONSTER, rewritten.build());
-        builder.attributes().modify(
-                EnvironmentAttributes.NATURAL_MOB_SPAWNS,
-                MobSpawnSettingsModifier.overlay(),
-                spawnBuilder.build()
-        );
     }
 
     @Override

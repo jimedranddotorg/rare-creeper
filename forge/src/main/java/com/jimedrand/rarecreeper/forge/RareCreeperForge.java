@@ -38,7 +38,7 @@ public final class RareCreeperForge {
         ModConfigEvent.Reloading.getBus(modBusGroup).addListener(this::onConfigReload);
 
         ForgeSpawnEvents.register();
-        LOGGER.info("Initialized {} for Forge 26.3.", RareCreeperConstants.MOD_NAME);
+        LOGGER.info("Initialized {} for Forge 1.21.11.", RareCreeperConstants.MOD_NAME);
     }
 
     private void onConfigLoad(ModConfigEvent.Loading event) {

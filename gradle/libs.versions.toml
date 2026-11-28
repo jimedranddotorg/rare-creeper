@@ -1,14 +1,14 @@
 [versions]
-minecraft = "26.3"
-neoform = "26.3-1"
-forge = "26.3-66.1.9"
-forge-eventbus = "7.0.6"
+minecraft = "1.21.11"
+neoform = "1.21.11-20251209.172050"
+forge = "1.21.11-61.2.5"
+forge-eventbus = "7.0.5"
 forge-spi = "8.0.0"
 forge-coremods = "5.3.1"
 nightconfig = "3.7.4"
-neoforge = "26.3.0.118"
-fabric-loader = "0.20.1"
-fabric-loom = "1.19.6"
+neoforge = "21.11.48"
+fabric-loader = "0.18.4"
+fabric-loom = "1.14.10"
 junit = "6.1.3"
 
 [libraries]
@@ -27,4 +27,4 @@ junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
 junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
 
 [plugins]
-fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "fabric-loom" }
+fabric-loom = { id = "net.fabricmc.fabric-loom-remap", version.ref = "fabric-loom" }

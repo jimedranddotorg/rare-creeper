@@ -1,7 +1,7 @@
 # Rare Creeper Test Cases
 
 Authoritative test specifications following AAA structure (`Arrange -> Act -> Assert`).
-Targets the `26.3` multi-loader architecture (`:common`, `:forge`, `:neoforge`, `:fabric`, `:quilt`) strictly in the development workspace without deploying to launcher instances.
+Targets the `1.21.11` multi-loader architecture (`:common`, `:forge`, `:neoforge`, `:fabric`, `:quilt`) strictly in the development workspace without deploying to launcher instances.
 
 ---
 
@@ -102,30 +102,30 @@ Targets the `26.3` multi-loader architecture (`:common`, `:forge`, `:neoforge`, 
 
 ---
 
-### TC-BLD-001: Build and package standalone 26.3 artifacts for all Prism modloaders
+### TC-BLD-001: Build and package standalone 1.21.11 artifacts for all Prism modloaders
 
 **Priority**: P0
 **Type**: Integration
 **Estimated Time**: 5 minutes
 
 **Prerequisites**:
-- Java 25 available
+- Java 21 available
 - Gradle wrapper (`gradle/wrapper/gradle-wrapper.properties`) configured with `-bin.zip` and `distributionSha256Sum` (`9.9.3`)
 
 **Test Steps**:
 1. Run `./gradlew check collectReleaseJars`.
 2. Inspect `build/release/` and verify the four standalone JARs:
-   - `rare_creeper-26.3-forge-2.0.0.jar`
-   - `rare_creeper-26.3-neoforge-2.0.0.jar`
-   - `rare_creeper-26.3-fabric-2.0.0.jar`
-   - `rare_creeper-26.3-quilt-2.0.0.jar`
-3. Inspect each JAR's entries via `jar tf` and metadata (`pack.mcmeta`, `mods.toml`, `neoforge.mods.toml`, `fabric.mod.json`, `quilt.mod.json`, `rare_creeper.mixins.json`, `LICENSE`, `com/jimedrand/rarecreeper/*`).
+   - `rare_creeper-1.21.11-forge-2.0.0.jar`
+   - `rare_creeper-1.21.11-neoforge-2.0.0.jar`
+   - `rare_creeper-1.21.11-fabric-2.0.0.jar`
+   - `rare_creeper-1.21.11-quilt-2.0.0.jar`
+3. Inspect each JAR's entries via `jar tf` and metadata (`pack.mcmeta`, `mods.toml`, `neoforge.mods.toml`, `fabric.mod.json`, `quilt.mod.json`, `rare_creeper.mixins.json`, `rare_creeper-refmap.json`, `LICENSE`, `com/jimedrand/rarecreeper/*`).
 
 **Expected Result**:
 - Build exits `0` with all 4 loader JARs produced.
-- Every JAR embeds `:common` classes, `pack.mcmeta` (`min_format`/`max_format: 121`), `LICENSE`, and loader-specific descriptors with zero external mod dependencies.
-- Forge JAR targets EventBus 7 (`BUS` fields), `EnvironmentAttributes.NATURAL_MOB_SPAWNS`, and `EntityTypes.CREEPER`; NeoForge JAR targets `ModConfig.Type.LOCAL`, `ServerExplosion`, and `EntityTypes.CREEPER`.
-- Fabric/Quilt JARs contain unobfuscated Java 25 Mixin classes (`major version 69`), `EntityTypes.CREEPER`, and `ServerLevelMixin` particle control without requiring a refmap.
+- Every JAR embeds `:common` classes, `pack.mcmeta` (`min_format`/`max_format: 94`), `LICENSE`, and loader-specific descriptors with zero external mod dependencies.
+- Forge JAR targets EventBus 7 (`BUS` fields), `MobSpawnSettingsBuilder`, `ModConfig.Type.COMMON`, and `EntityType.CREEPER`; NeoForge JAR targets `ModConfig.Type.COMMON`, `ServerExplosion`, and `EntityType.CREEPER`.
+- Fabric/Quilt JARs contain Intermediary-remapped Java 21 Mixin classes (`major version 65`), `EntityType.CREEPER`, `ServerLevelMixin` particle control, and `rare_creeper-refmap.json`.
 
 **Pass/Fail Criteria**:
 - PASS: All 4 artifacts exist, validate cleanly, and require zero external library mods.
@@ -143,17 +143,17 @@ Targets the `26.3` multi-loader architecture (`:common`, `:forge`, `:neoforge`, 
 - All 4 loader JARs built by `TC-BLD-001`
 
 **Test Steps**:
-1. Inspect `fabric.mod.json` `depends` block: verify NO `fabric-api` dependency is declared (`minecraft: 26.3`, `java: >=25`).
-2. Inspect `quilt.mod.json` `depends` block: verify NO `quilted_fabric_api` or `qsl` dependency is declared (`minecraft: =26.3`).
-3. Inspect `META-INF/mods.toml` inside Forge JAR (`[66,)`, `[24,)`, `[26.3,27)`) and `META-INF/neoforge.mods.toml` inside NeoForge JAR (`[26.3,)`, `[3,)`, `[26.3,27)`).
-4. Verify `rare_creeper.mixins.json` targets `JAVA_25` and `NaturalSpawnerMixin` / `CommandsMixin` / `ServerLevelMixin` bytecode references unobfuscated `26.3` symbols (`EntityTypes.CREEPER`).
+1. Inspect `fabric.mod.json` `depends` block: verify NO `fabric-api` dependency is declared (`minecraft: 1.21.11`, `java: >=21`).
+2. Inspect `quilt.mod.json` `depends` block: verify NO `quilted_fabric_api` or `qsl` dependency is declared (`minecraft: =1.21.11`, `intermediate_mappings: net.fabricmc:intermediary`).
+3. Inspect `META-INF/mods.toml` inside Forge JAR (`[61,)`, `[24,)`, `[1.21.11,1.22)`) and `META-INF/neoforge.mods.toml` inside NeoForge JAR (`[21.11,)`, `[3,)`, `[1.21.11,1.22)`).
+4. Verify `rare_creeper.mixins.json` targets `JAVA_21` and `rare_creeper-refmap.json` maps `NaturalSpawner`, `MobSpawnSettings`, `MobCategory`, `Creeper`, `ServerLevel`, `SpawnPlacements`, `ServerLevel$EntityCallbacks`, and `Commands`.
 
 **Expected Result**:
-- All metadata dependencies and unobfuscated `26.3` bytecode symbols resolve cleanly with zero external library dependencies.
+- All metadata dependencies and Intermediary refmap mappings resolve cleanly with zero external library dependencies.
 
 **Pass/Fail Criteria**:
-- PASS: Zero unexpected dependencies and verified `26.3` class signatures.
-- FAIL: Wrong `26.3` ranges, missing Mixin targets, or stale pre-26.3 symbols.
+- PASS: Zero unexpected dependencies and verified `1.21.11` class signatures.
+- FAIL: Wrong `1.21.11` ranges, missing Mixin refmap entries, or stale symbols.
 
 ---
 

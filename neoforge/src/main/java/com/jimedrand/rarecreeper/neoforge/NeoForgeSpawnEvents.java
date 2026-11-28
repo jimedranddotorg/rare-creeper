@@ -12,7 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
@@ -51,7 +50,7 @@ public final class NeoForgeSpawnEvents {
             }
         }
 
-        if (event.getEntityType() != EntityTypes.CREEPER || !event.getDefaultResult()) {
+        if (event.getEntityType() != EntityType.CREEPER || !event.getDefaultResult()) {
             return;
         }
 
@@ -87,7 +86,7 @@ public final class NeoForgeSpawnEvents {
 
     @SubscribeEvent
     public static void onPositionCheck(MobSpawnEvent.PositionCheck event) {
-        if (event.getEntity().getType() != EntityTypes.CREEPER) {
+        if (event.getEntity().getType() != EntityType.CREEPER) {
             return;
         }
         SpawnKind kind = mapSpawnKind(event.getSpawnType());
@@ -200,7 +199,7 @@ public final class NeoForgeSpawnEvents {
     }
 
     private static void syncTracker(ServerLevel level, String dimId, CreeperTracker tracker) {
-        int count = level.getEntities(EntityTypes.CREEPER, creeper -> true).size();
+        int count = level.getEntities(EntityType.CREEPER, creeper -> true).size();
         tracker.syncCount(dimId, count, level.getGameTime());
     }
 }

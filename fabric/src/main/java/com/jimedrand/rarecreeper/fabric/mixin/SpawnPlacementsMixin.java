@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,7 +28,7 @@ public abstract class SpawnPlacementsMixin {
             RandomSource random,
             CallbackInfoReturnable<Boolean> cir
     ) {
-        if (!cir.getReturnValueZ() || entityType != EntityTypes.CREEPER || spawnReason == EntitySpawnReason.NATURAL) {
+        if (!cir.getReturnValueZ() || entityType != EntityType.CREEPER || spawnReason == EntitySpawnReason.NATURAL) {
             return;
         }
         SpawnKind kind = switch (spawnReason) {

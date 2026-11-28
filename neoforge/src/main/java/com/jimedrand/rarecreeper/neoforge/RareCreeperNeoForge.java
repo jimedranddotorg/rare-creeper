@@ -29,7 +29,7 @@ public final class RareCreeperNeoForge {
     public RareCreeperNeoForge(IEventBus modBus, ModContainer container) {
         BIOME_MODIFIER_SERIALIZERS.register(modBus);
         container.registerConfig(
-                ModConfig.Type.LOCAL,
+                ModConfig.Type.COMMON,
                 NeoForgeConfigBridge.SPEC,
                 RareCreeperConstants.CONFIG_FILE_NAME
         );
@@ -37,7 +37,7 @@ public final class RareCreeperNeoForge {
         modBus.addListener(this::onConfigReload);
 
         NeoForge.EVENT_BUS.register(NeoForgeSpawnEvents.class);
-        LOGGER.info("Initialized {} for NeoForge 26.3.", RareCreeperConstants.MOD_NAME);
+        LOGGER.info("Initialized {} for NeoForge 1.21.11.", RareCreeperConstants.MOD_NAME);
     }
 
     private void onConfigLoad(ModConfigEvent.Loading event) {
